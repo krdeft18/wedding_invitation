@@ -2,8 +2,8 @@
   "language": "vi",
   "timezone": "Asia/Ho_Chi_Minh",
   "couple": [
-    "Minh",
-    "An"
+    "Trung Hiếu",
+    "Hương Liên"
   ],
   "monogram": "M",
   "families": [
@@ -13,10 +13,10 @@
         "Groom’s family"
       ],
       "parents": [
-        "Ông Nguyễn Văn Sơn",
-        "Bà Lê Thu Hằng"
+        "Ông Nguyễn Trung Thiên",
+        "Bà Phạm Thị Duyên"
       ],
-      "city": "Hà Nội"
+      "city": "Hải Dương"
     },
     {
       "side": [
@@ -24,10 +24,10 @@
         "Bride’s family"
       ],
       "parents": [
-        "Ông Trần Quốc Hải",
-        "Bà Vũ Mai Anh"
+        "Ông Nguyễn Vũ Trụ",
+        "Bà Trần Thị Kim Toàn"
       ],
-      "city": "Hải Dương"
+      "city": "Vĩnh Phúc"
     }
   ],
   "story": [
@@ -47,20 +47,59 @@
         "Lễ vu quy",
         "Bride’s ceremony"
       ],
-      "start": "2027-02-13T09:00:00+07:00",
-      "end": "2027-02-13T11:00:00+07:00",
+      "start": "2027-01-15T09:00:00+07:00",
+      "end": "2027-01-15T11:00:00+07:00",
       "lunar": [
-        "Mùng 8 tháng Giêng, Đinh Mùi",
-        "8th day of the first lunar month"
+        "Mùng 8 tháng Chạp, Bính Ngọ",
+        "8th day of the twelfth lunar month, Year of Binh Ngo"
       ],
-      "venue": "Vườn Xuân",
-      "address": "Đường Thanh Niên, Hải Dương",
+      "venue": "Tại tư gia",
+      "address": "Nhà 35, ngõ 96, thôn Nam, xã Phúc Thọ, Hà Nội",
       "lat": 20.937,
       "lng": 106.322,
       "image": "img/roses.webp",
       "notes": [
-        "Đón khách tại cổng vườn từ 08:45.",
-        "Garden entrance opens at 08:45."
+        "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
+        "Located opposite Hoa Mai Primary School."
+      ],
+      "schedule": [
+        [
+          "09:00",
+          "Đón khách",
+          "Welcome"
+        ],
+        [
+          "09:30",
+          "Lễ gia tiên",
+          "Family ceremony"
+        ],
+        [
+          "10:00",
+          "Tiệc trà",
+          "Tea reception"
+        ]
+      ]
+    },
+    {
+      "id": "an-com",
+      "title": [
+        "Bữa cơm thân mật",
+        "Intimate Family Gathering"
+      ],
+      "start": "2027-01-15T16:30:00+07:00",
+      "end": "2027-01-15T19:00:00+07:00",
+      "lunar": [
+        "Mùng 8 tháng Chạp, Bính Ngọ",
+        "8th day of the twelfth lunar month, Year of Binh Ngo"
+      ],
+      "venue": "Tại tư gia",
+      "address": "Nhà 35, ngõ 96, thôn Nam, xã Phúc Thọ, Hà Nội",
+      "lat": 20.937,
+      "lng": 106.322,
+      "image": "img/roses.webp",
+      "notes": [
+        "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
+        "Located opposite Hoa Mai Primary School."
       ],
       "schedule": [
         [
@@ -86,14 +125,14 @@
         "Tiệc thành hôn",
         "Wedding reception"
       ],
-      "start": "2027-02-14T17:30:00+07:00",
-      "end": "2027-02-14T21:30:00+07:00",
+      "start": "2027-01-16T17:30:00+07:00",
+      "end": "2027-01-16T21:30:00+07:00",
       "lunar": [
-        "Mùng 9 tháng Giêng, Đinh Mùi",
-        "9th day of the first lunar month"
+        "Mùng 10 tháng Chạp, Bính Ngọ",
+        "10th day of the twelfth lunar month, Year of Binh Ngo"
       ],
-      "venue": "Nhà Bên Hồ",
-      "address": "Đường Thanh Niên, Tây Hồ, Hà Nội",
+      "venue": "Tại tư gia",
+      "address": "Số 1, Lương Như Học, Tân Hưng, Hải Phòng",
       "lat": 21.048,
       "lng": 105.837,
       "image": "img/venue.webp",
