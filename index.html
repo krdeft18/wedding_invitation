@@ -78,10 +78,10 @@
 
   <!-- ============ 3. HERO ============ -->
   <section class="hero" id="hero">
-    <div class="hero__frame" data-parallax="0.18">
+    <div class="hero__frame">
       <div class="hero__art">
         <div class="hero__wash"></div>
-        <img class="hero__img"  alt="" fetchpriority="high" decoding="async" width="1920" height="1080" />
+        <img class="hero__img" alt="" decoding="async" width="1672" height="941" />
       </div>
       <div class="hero__scrim"></div>
     </div>
@@ -89,9 +89,9 @@
     <div class="hero__copy">
       <p class="hero__eyebrow" data-letters>We are getting married</p>
       <h1 class="hero__names">
-        <span class="hero__name" data-letters-script></span>
+        <span class="hero__name"></span>
         <span class="hero__amp">&amp;</span>
-        <span class="hero__name" data-letters-script></span>
+        <span class="hero__name"></span>
       </h1><div class="vow"></div>
     </div>
 
@@ -117,7 +117,7 @@
 
 <div id="content"></div></main>
 <nav id="dock" hidden></nav>
-<dialog id="viewer"><div class="controls"></div><img alt=""><p></p></dialog>
+<dialog id="viewer" aria-labelledby="viewer-label"><div class="controls"></div><img alt=""><p id="viewer-label" aria-live="polite"></p></dialog>
 <div id="notice" role="status"></div>
 <noscript>Vui lòng bật JavaScript. Please enable JavaScript.</noscript>
 <script type="module" src="main.js"></script>

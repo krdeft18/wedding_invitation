@@ -12,6 +12,14 @@ export function normalizeEvents(config) {
       throw Error('Invalid or duplicate event ID: ' + id);
     }
     ids.add(id);
+    if (event.googleMaps) {
+      const pin = new URL(event.googleMaps);
+      const coordinates = pin.pathname.match(/!3d(-?[\d.]+)!4d(-?[\d.]+)/);
+      if (pin.origin !== 'https://www.google.com' || !pin.pathname.startsWith('/maps/') ||
+          (coordinates && (+coordinates[1] !== lat || +coordinates[2] !== lng))) {
+        throw Error('Invalid or inconsistent Google Maps link for ' + id);
+      }
+    }
     if (![start, end].every(x => /(Z|[+-]\d\d:\d\d)$/.test(x)) ||
         !(Date.parse(end) > Date.parse(start))) {
       throw Error('Invalid times for ' + id);

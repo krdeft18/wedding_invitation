@@ -1,4 +1,4 @@
-# Cinematic Wedding · v0.6.1 · Dusk
+# Cinematic Wedding · Dusk · Photo album
 
 Built on the supplied archive c0c1f9c4870876a5c8717b60d04ea2edfc1935ff.
 The original README is preserved in ORIGINAL.md for provenance. Its setup details refer to the older version.
@@ -30,15 +30,21 @@ Use branches in this repository for release PRs. Fork PRs may receive read-only 
 
 ## Customize wedding.json
 
-All content here is public. Use fictional data during development. Replace the sample names, family details, story, lunar labels, photos, venues, times and map pins before sharing. Coordinates are illustrative. No real phone or Zalo number is bundled.
+All content here is public. Use fictional data during development. Replace the sample names, family details, lunar labels, photos, venues, times and map pins before sharing. Coordinates are illustrative. No real phone or Zalo number is bundled.
 
 - Language defaults to vi. Each translated phrase is [Vietnamese, English]. The language link reloads the page, resetting the preview. Use short display names for the hero.
 - Events use unique URL-safe ids. Add or duplicate an event for a separate ceremony. Enter ISO start and end with explicit offsets. The display uses timezone. Keep the offset, local schedule rows [HH:mm, Vietnamese, English] and manually entered lunar labels consistent. Set `coverEvent` to the ID to feature on the cover and countdown. If omitted, the first event is featured. Once it ends, the next unfinished event takes over. Calendar export uses UTC and a one-hour reminder. Print the program with the PDF button.
 - Set contact.phone to your public contact number including country code, and contact.zalo to a Zalo phone identifier. Blank fields hide those buttons. Test every map pin, address, call and calendar link.
-- Replace media.hero with landscape WebP, heroMobile with a separate portrait crop if available, and portrait with your story photo. Both hero slots currently share one image. Set focus to a CSS object position. Add gallery entries with src, optional thumb, optional focus and bilingual caption. Full images open by tap and support arrows, swipe, slideshow and Escape.
-- media/dawn.mp3 is an original synthesized instrumental loop. Volume ranges from 0 to 1. Set playOnOpen to false for opt-in playback or music to an empty string to remove the control. The venue shortcut skips the soundtrack. Some phones require a separate tap. The included silent MP4 is a sample montage of the three supplied images. Replace film and poster with your own media. Video pauses the soundtrack.
+- The sealed invitation and footer use `media.cover`. The page after opening uses `media.hero` and optionally `media.heroMobile`. The envelope uses a still portrait. The Meliá scene keeps its slow zoom after opening. Adjust `coverFocus` and `coverMobileFocus` for the envelope, and `focus` and `mobileFocus` for the scenery. Set `motion.zoomSeconds` for each direction of the movement. Reduced-motion mode keeps the scene still. Names come from `couple`, initials from `monogram` and the closing line from `dedication`.
+- media/dawn.mp3 is an original synthesized instrumental loop. Volume ranges from 0 to 1. Set playOnOpen to false for opt-in playback or music to an empty string to remove the control. The venue shortcut skips the soundtrack. Some phones require a separate tap.
 - Theme keys map to CSS variables. Google Fonts are requested online. The layout uses system fallback fonts offline. Use motion.enabled, petals (0–40 recommended), parallax (0–1), zoomSeconds, revealSeconds and grain to tune motion. System reduced motion takes precedence.
 - Sections can be switched off individually. The public build always sets sections.rsvpPreview to false. Preview input stays in the page and is never sent or stored. There is no guest database or personalized invitation service in this release.
+
+## Photo quality and preview
+
+The browser selects a JPEG from `media.coverVariants` using the 3:2 photo's displayed size and the screen's pixel density. The supplied images are 2400, 4096 and 6000 pixels wide. Keep the width keys equal to the actual image widths. The fallback and the portable HTML use the 4096-pixel file. Album entries with the same path automatically share the responsive cover. For a single replacement photo, change `media.cover`, update its gallery paths and remove `coverVariants`.
+
+Keep full camera files outside a public Git repository. The site only needs the web sizes. To confirm what guests receive, rebuild with `node check.mjs` before serving `dist/`. This prints the selected paths. Restarting the web server alone leaves an older build in place. For an updated standalone HTML run `node build-preview.mjs` again.
 
 ## Verification
 
@@ -53,11 +59,22 @@ uv run --no-project --python 3.11 --with playwright==1.55.0 python tests/browser
 
 The test serves `dist/` under `/wedding_invitation/` and checks Vietnamese and English at mobile and desktop widths. Before sending real invitations, also test Safari and Android, audio, photo crops, calendar imports and print layout.
 
-## Dusk edition changes
+## Change the sideways album
 
-Replace img/cover.webp with a landscape portrait. The demonstration uses an AI-generated couple. The faces should be on the right, with dark open space on the left for names. In wedding.json use media.coverFocus and media.coverMobileFocus to control the crop independently. Adjust the final gallery and memories image positions too if needed. The opening displays the event matching coverEvent (initially the reception).
+Copy your photos into `img/`. In `wedding.json`, replace the entries inside `media.gallery` in display order. The first image starts in the center. The seven photos use 2:3 cards. The six portrait photos fit the cards exactly. The landscape photo uses a custom horizontal focus to keep the bride in view. The fullscreen viewer shows the entire frame in both orientations. Each entry looks like this.
 
-Edit memories to add real years, photos, bilingual titles and short stories. Set memories to [] to use the original static story paragraphs and portrait. Edit dedication for the line in the hero and footer. The year buttons are generated from the list. dusk.css supplies the visual overrides and js/book.js manages the cover and story. If you already customized v0.6, preserve a copy of your configuration and merge the new fields without overwriting your data.
+```json
+{
+  "src": "img/album/_DSC4587.jpg",
+  "thumb": "img/album/cards/_DSC4587.webp",
+  "focus": "50% 27%",
+  "caption": ["Trung Hiếu & Hương Liên", "Trung Hiếu & Hương Liên"]
+}
+```
+
+Use forward slashes and match the filename case. The optional `focus` sets the position within the cropped card, horizontal then vertical. A larger first percentage shows more of the right side. For large albums, set an optional `thumb` path per entry for a smaller card image. Tapping the center opens the full `src` uncropped. Swipe, use the arrows or select a dot to change photos. An empty list hides the album. One photo hides navigation.
+
+The optional `alt` pair describes the image in Vietnamese and English for screen readers. When changing a photo, update both paths, its caption and its description. The `img/new_for_album/` directory is for camera originals. Only commit the web copies under `img/album/` and `wedding.json`. Run `node check.mjs` after changing paths.
 
 Optional standalone export with Node 24 from the project directory
 

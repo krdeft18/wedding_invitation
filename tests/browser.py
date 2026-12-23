@@ -22,6 +22,7 @@ def click_centered(locator):
 def check(browser, origin, width, lang):
     page = browser.new_page(
         viewport={"width": width, "height": 820},
+        device_scale_factor=3 if width == 390 else 1,
         reduced_motion="no-preference" if width == 390 else "reduce",
     )
     errors = []
@@ -38,11 +39,27 @@ def check(browser, origin, width, lang):
     expect(page.locator("#events")).to_be_attached()
     expect(page.locator("html")).to_have_attribute("lang", lang)
     page.locator(".portrait").evaluate("img => img.decode()")
+    media = CONFIG["media"]
+    actual = page.locator(".portrait").evaluate("img => img.currentSrc")
+    variants = media.get("coverVariants", {})
+    if media.get("cover") in variants.values():
+        assert any(actual.endswith("/" + src) for src in variants.values()), actual
+    else:
+        assert actual.endswith("/" + (media.get("cover") or media["hero"])), actual
+    assert page.locator(".portrait").evaluate("el => getComputedStyle(el).transform") == "none"
     page.add_style_tag(content="#seal { animation: none !important }")
     page.locator("#seal" if width == 390 else "#skip").click()
     page.wait_for_selector("body.is-open")
     expect(page.locator(".event")).to_have_count(len(CONFIG["events"]))
     expect(page.locator("#rsvpForm")).to_have_count(0)
+    expect(page.locator("#book, .storybook, .movie, video")).to_have_count(0)
+    page.locator(".hero__img").evaluate("img => img.decode()")
+    scene = media.get("heroMobile") if width <= 700 else media["hero"]
+    assert page.locator(".hero__img").evaluate("img => img.currentSrc").endswith("/" + (scene or media["hero"]))
+    if width == 390 and CONFIG["motion"]["enabled"]:
+        assert page.locator(".hero__art").evaluate(
+            "el => el.getAnimations().some(a => a.animationName === 'kenBurns' && a.playState === 'running')"
+        )
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # Finish decorative transitions before jumping to off-screen controls.
     page.add_style_tag(content="* { animation: none !important; transition:none !important }")
@@ -68,11 +85,18 @@ def check(browser, origin, width, lang):
         expect(page.locator("#dress")).to_have_count(0)
     if page.locator("[data-photo]").count() > 1:
         page.locator("#dock a[href='#album']").click()
-        click_centered(page.locator("[data-photo]").first)
+        click_centered(page.locator('#album [data-step="1"]'))
+        expect(page.locator('[data-photo="1"]')).to_have_attribute("data-depth", "0")
+        click_centered(page.locator('[data-slide="0"]'))
+        expect(page.locator('[data-photo="0"]')).to_have_attribute("data-depth", "0")
+        click_centered(page.locator('[data-photo="0"]'))
         expect(page.locator("#viewer")).to_be_visible()
         page.keyboard.press("ArrowRight")
         expect(page.locator("#viewer p")).to_contain_text("2 / ")
         page.keyboard.press("Escape")
+        expect(page.locator("#viewer")).not_to_be_visible()
+        expect(page.locator('[data-slide="1"]')).to_have_attribute("aria-current", "true")
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
     print("Passed", width, lang)
     page.close()

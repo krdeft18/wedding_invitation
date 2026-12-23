@@ -37,8 +37,8 @@ export function eventUI({c,t,h,date,time,names,notify}) {
     <h4>${h(e.venue)}</h4>${h(e.address)}<p>${h(t(e.notes))}</p>
     <div class="actions">
     ${link(maps(e),t('Chỉ đường','Directions'))}
-    ${link('https://www.google.com/maps/search/?api=1&query='+e.lat+','+e.lng,'Google Maps')}
-    ${link('https://maps.apple.com/?daddr='+e.lat+','+e.lng,'Apple Maps')}
+    ${link(e.googleMaps||'https://www.google.com/maps/search/?api=1&query='+e.lat+','+e.lng,'Google Maps')}
+    ${link('https://maps.apple.com/place?coordinate='+e.lat+','+e.lng,'Apple Maps')}
     <button data-copy="${i}">${t('Sao chép địa chỉ','Copy address')}</button></div>
     ${calendar(e)}
     </div></article>`;

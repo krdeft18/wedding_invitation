@@ -9,9 +9,14 @@ const dist = join(root, 'dist');
 
 export function mediaFiles(c) {
   const m = c.media;
+  const variants=Object.entries(m.coverVariants||{});
+  for (const [width,src] of variants) {
+    if (!/^[1-9]\d*$/.test(width) || typeof src!=='string' || !src || /[\s,]/.test(src))
+      throw Error('Invalid cover variant: '+width+' / '+src);
+  }
   const paths = [
-    m.cover, m.hero, m.heroMobile, m.portrait, m.poster, m.music, m.film,
-    ...(c.memories || []).map(item => item.image),
+    ...variants.map(([,src])=>src),
+    m.cover, m.hero, m.heroMobile, m.music,
     ...m.gallery.flatMap(item => [item.src, item.thumb]),
     ...c.events.map(item => item.image)
   ];
