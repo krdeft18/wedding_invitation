@@ -1,3 +1,4 @@
+import {dressGuide} from './js/dress.js';
 import {normalizeEvents} from './js/config.js';
 import {opening,story,bindBook} from './js/book.js';
 import {animate} from './js/motion.js';
@@ -52,18 +53,18 @@ async function init(){
   document.querySelectorAll('.clock__label').forEach((n,i)=>n.textContent=t(['Ngày','Giờ','Phút','Giây'][i],['Days','Hours','Minutes','Seconds'][i]));
   const ctx={c,t,h,date,time,names,notify,reduced,featured};
   opening(ctx);
-  const events=eventUI(ctx),media=mediaUI(ctx);
+  const events=eventUI(ctx),media=mediaUI(ctx),dress=dressGuide(ctx);
   const band=(title,body)=>`<section class="band" data-reveal><p class="kicker">${title}</p>${body}</section>`;
   $('#content').innerHTML=
     (s.families?band(t('Hai gia đình','Our families'),`<div class="families">${c.families.map(f=>`<div><h3>${h(t(f.side))}</h3>${f.parents.map(h).join('<br>')}<p><i>${h(f.city)}</i></p></div>`).join('')}</div>`):'')+
     (s.story?story(ctx):'')+
     events.html+
-    (s.dress?band(t('Trang phục','Dress code'),`<h2 class="heading">${h(t(c.dress))}</h2><div class="colors">${c.palette.map(color=>'<i style="background:'+h(color)+'"></i>').join('')}</div>`):'')+
+    dress.html+
     media.html+
     (s.gift?band(t('Quà cưới','Wedding gifts'),'<h2 class="heading">'+h(t(c.gift))+'</h2>'):'')+
     preview(ctx)+`<footer class="band"><img class="endpaper" loading="lazy" alt="" src="${h(m.cover||m.hero)}"><p class="kicker">${t('Chân thành cảm ơn','With love')}</p><div class="heading heading--script">${h(names)}</div><i>${h(t(c.dedication||""))}</i></footer>`;
   $('#dock').innerHTML=media.audioButton+`<a href="#events">${t('Địa điểm','Venues')}</a><a href="#schedule">${t('Lịch trình','Schedule')}</a>${s.gallery&&m.gallery.length?'<a href="#album">Album</a>':''}<a href="#hero" aria-label="${t('Đầu trang','Top')}">↑</a>`;
-  bindBook(ctx);events.wire();media.wire();bindPreview(ctx);countdown(ctx);
+  bindBook(ctx);events.wire();dress.wire();media.wire();bindPreview(ctx);countdown(ctx);
   animate(c.motion,reduced,skip=>{$('#skip').hidden=true;media.start(skip)});
 }
 init().catch(err=>{

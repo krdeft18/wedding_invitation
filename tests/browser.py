@@ -51,6 +51,21 @@ def check(browser, origin, width, lang):
     with page.expect_download() as result:
         click_centered(page.locator("[download]").first)
     assert b"BEGIN:VEVENT" in result.value.path().read_bytes()
+    if CONFIG["sections"].get("dress"):
+        guide = page.locator("#dress")
+        guide.evaluate("el => el.scrollIntoView({block: 'start', behavior: 'instant'})")
+        swatches = guide.locator("[data-shade]")
+        if swatches.count():
+            swatches.first.click()
+            expect(swatches.first).to_have_attribute("aria-pressed", "true")
+            expect(guide.locator("output")).to_have_text(swatches.first.get_attribute("aria-label"))
+        for index in [1, 2, 3, 0]:
+            guide.locator('[data-shift="1"]').click()
+            expect(guide.locator(f'[data-page="{index}"]')).to_have_attribute("aria-pressed", "true")
+            expect(guide.locator(".attire-art")).to_be_in_viewport()
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    else:
+        expect(page.locator("#dress")).to_have_count(0)
     if page.locator("[data-photo]").count() > 1:
         page.locator("#dock a[href='#album']").click()
         click_centered(page.locator("[data-photo]").first)

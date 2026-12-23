@@ -34,7 +34,7 @@ export function build() {
   const files = [
     'index.html', 'styles.css', 'cinema.css', 'dusk.css', 'main.js',
     'js/config.js', 'js/events.js', 'js/book.js', 'js/media.js',
-    'js/motion.js', 'js/preview.js', ...mediaFiles(c)
+    'js/dress.js', 'js/motion.js', 'js/preview.js', ...mediaFiles(c)
   ];
   rmSync(dist, {recursive:true, force:true});
   for (const file of files) {
