@@ -1,0 +1,78 @@
+name: Wedding Pages
+
+on:
+  pull_request:
+    branches: [main, develop]
+    types: [opened, synchronize, reopened, ready_for_review, closed]
+
+permissions:
+  contents: read
+
+# Cancel superseded PR tests. Serialize production runs without interrupting a deployment.
+concurrency:
+  group: wedding-pages-${{ github.event.action == 'closed' && github.event.pull_request.merged && github.base_ref == 'main' && 'production' || github.event.pull_request.number }}
+  cancel-in-progress: ${{ github.event.action != 'closed' }}
+
+jobs:
+  verify:
+    name: Check site
+    if: github.event.action != 'closed' || (github.event.pull_request.merged == true && github.base_ref == 'main')
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          # On open PRs test the proposed merge. On merge publish the resulting commit.
+          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Validate and build the public directory
+        run: node check.mjs
+      - name: Check the standalone export
+        run: node build-preview.mjs "$RUNNER_TEMP/Dusk.html"
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          enable-cache: false
+      - name: Test the published files under a project path
+        run: |
+          uv run --no-project --python 3.11 --with playwright==1.55.0 python -m playwright install --with-deps chromium
+          uv run --no-project --python 3.11 --with playwright==1.55.0 python tests/browser.py
+      - name: Upload only the tested public files
+        if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main'
+        uses: actions/upload-pages-artifact@v5.0.1
+        with:
+          path: dist
+
+  deploy:
+    name: Publish to GitHub Pages
+    if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main'
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Prevent an old run from overwriting a newer main
+        id: head
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXPECTED: ${{ github.event.pull_request.merge_commit_sha }}
+        run: |
+          current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
+          if [[ "$current" == "$EXPECTED" ]]; then
+            echo "current=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::notice::main has advanced. Skipping stale deployment."
+          fi
+      - name: Publish
+        if: steps.head.outputs.current == 'true'
+        id: publish
+        uses: actions/deploy-pages@v5.0.1

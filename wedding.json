@@ -1,0 +1,266 @@
+{
+  "language": "vi",
+  "timezone": "Asia/Ho_Chi_Minh",
+  "couple": [
+    "Minh",
+    "An"
+  ],
+  "monogram": "M",
+  "families": [
+    {
+      "side": [
+        "Nhà trai",
+        "Groom’s family"
+      ],
+      "parents": [
+        "Ông Nguyễn Văn Sơn",
+        "Bà Lê Thu Hằng"
+      ],
+      "city": "Hà Nội"
+    },
+    {
+      "side": [
+        "Nhà gái",
+        "Bride’s family"
+      ],
+      "parents": [
+        "Ông Trần Quốc Hải",
+        "Bà Vũ Mai Anh"
+      ],
+      "city": "Hải Dương"
+    }
+  ],
+  "story": [
+    [
+      "Chúng mình gặp nhau trong một hiệu sách nhỏ ở Hà Nội. Minh nhường An cuốn cuối cùng, rồi xin một cái hẹn để được mượn lại.",
+      "We met in a little Hanoi bookshop. Minh gave An the last copy, then asked for a date to borrow it back."
+    ],
+    [
+      "Bảy năm và ba chiếc giá sách sau, chúng mình đã sẵn sàng viết tiếp câu chuyện ở một mái nhà chung.",
+      "Seven years and three bookshelves later, we’re ready to write the next chapter under one roof."
+    ]
+  ],
+  "events": [
+    {
+      "id": "vu-quy",
+      "title": [
+        "Lễ vu quy",
+        "Bride’s ceremony"
+      ],
+      "start": "2027-02-13T09:00:00+07:00",
+      "end": "2027-02-13T11:00:00+07:00",
+      "lunar": [
+        "Mùng 8 tháng Giêng, Đinh Mùi",
+        "8th day of the first lunar month"
+      ],
+      "venue": "Vườn Xuân",
+      "address": "Đường Thanh Niên, Hải Dương",
+      "lat": 20.937,
+      "lng": 106.322,
+      "image": "img/roses.webp",
+      "notes": [
+        "Đón khách tại cổng vườn từ 08:45.",
+        "Garden entrance opens at 08:45."
+      ],
+      "schedule": [
+        [
+          "09:00",
+          "Đón khách",
+          "Welcome"
+        ],
+        [
+          "09:30",
+          "Lễ gia tiên",
+          "Family ceremony"
+        ],
+        [
+          "10:00",
+          "Tiệc trà",
+          "Tea reception"
+        ]
+      ]
+    },
+    {
+      "id": "reception",
+      "title": [
+        "Tiệc thành hôn",
+        "Wedding reception"
+      ],
+      "start": "2027-02-14T17:30:00+07:00",
+      "end": "2027-02-14T21:30:00+07:00",
+      "lunar": [
+        "Mùng 9 tháng Giêng, Đinh Mùi",
+        "9th day of the first lunar month"
+      ],
+      "venue": "Nhà Bên Hồ",
+      "address": "Đường Thanh Niên, Tây Hồ, Hà Nội",
+      "lat": 21.048,
+      "lng": 105.837,
+      "image": "img/venue.webp",
+      "notes": [
+        "Sảnh Hoa, tầng hai. Bãi đỗ xe cạnh cổng chính.",
+        "Flower Hall, second floor. Parking beside the main entrance."
+      ],
+      "schedule": [
+        [
+          "17:30",
+          "Đón khách",
+          "Welcome drinks"
+        ],
+        [
+          "18:00",
+          "Lễ thành hôn",
+          "Ceremony"
+        ],
+        [
+          "18:30",
+          "Khai tiệc",
+          "Dinner"
+        ],
+        [
+          "20:00",
+          "Điệu nhảy đầu tiên",
+          "First dance"
+        ]
+      ]
+    }
+  ],
+  "contact": {
+    "name": "Linh",
+    "phone": "",
+    "zalo": ""
+  },
+  "dress": [
+    "Trang phục thanh lịch, tông màu nhẹ nhàng",
+    "Cocktail attire in soft, muted tones"
+  ],
+  "palette": [
+    "#eee3cd",
+    "#b7bda6",
+    "#8e997d",
+    "#927664",
+    "#513e39"
+  ],
+  "gift": [
+    "Sự hiện diện của bạn là món quà quý nhất.",
+    "Your presence is our greatest gift."
+  ],
+  "media": {
+    "hero": "img/hero.webp",
+    "heroMobile": "img/hero.webp",
+    "focus": "50% 58%",
+    "portrait": "img/roses.webp",
+    "film": "media/film.mp4",
+    "poster": "img/venue.webp",
+    "music": "media/dawn.mp3",
+    "volume": 0.32,
+    "playOnOpen": true,
+    "slideSeconds": 5,
+    "gallery": [
+      {
+        "src": "img/cover.webp",
+        "focus": "90% center",
+        "caption": [
+          "Mình và nhau",
+          "Just us"
+        ]
+      },
+      {
+        "src": "img/hero.webp",
+        "caption": [
+          "Nắng chiều",
+          "Golden hour"
+        ]
+      },
+      {
+        "src": "img/roses.webp",
+        "caption": [
+          "Bó hoa cưới",
+          "The bouquet"
+        ]
+      },
+      {
+        "src": "img/venue.webp",
+        "caption": [
+          "Bên hồ",
+          "By the lake"
+        ]
+      }
+    ],
+    "cover": "img/cover.webp",
+    "coverFocus": "88% 42%",
+    "coverMobileFocus": "90% 44%"
+  },
+  "theme": {
+    "cream": "#faf6eb",
+    "sage": "#8e9a7c",
+    "sage-deep": "#2c4438",
+    "gold": "#e2c58c",
+    "gold-deep": "#866633",
+    "ink": "#233629",
+    "script": "'Great Vibes',Georgia,serif",
+    "display": "'Playfair Display',Georgia,serif",
+    "sans": "Montserrat,Arial,sans-serif"
+  },
+  "motion": {
+    "enabled": true,
+    "petals": 9,
+    "parallax": 1,
+    "zoomSeconds": 26,
+    "revealSeconds": 1.1,
+    "grain": true
+  },
+  "sections": {
+    "families": true,
+    "story": true,
+    "gallery": true,
+    "film": true,
+    "dress": true,
+    "gift": true,
+    "rsvpPreview": true
+  },
+  "dedication": [
+    "Trong mọi kiếp, vẫn là em.",
+    "In every lifetime, you."
+  ],
+  "coverEvent": "reception",
+  "memories": [
+    {
+      "year": "2020",
+      "title": [
+        "Cuốn sách cuối cùng",
+        "The last copy"
+      ],
+      "text": [
+        "Chúng mình gặp nhau trong một hiệu sách nhỏ ở Hà Nội. Minh nhường An cuốn cuối cùng, rồi xin một cái hẹn để được mượn lại.",
+        "We met in a little Hanoi bookshop. Minh gave An the last copy, then asked for a date to borrow it back."
+      ],
+      "image": "img/venue.webp"
+    },
+    {
+      "year": "2025",
+      "title": [
+        "Một lời hẹn bên hồ",
+        "An afternoon by the lake"
+      ],
+      "text": [
+        "Giữa những trang sách cũ, An tìm thấy một dòng chữ mới. “Mình về chung một nhà nhé?”",
+        "Between the pages of that old book, An found a new line. “Will you marry me?”"
+      ],
+      "image": "img/hero.webp"
+    },
+    {
+      "year": "2027",
+      "title": [
+        "Trang mới",
+        "A new chapter"
+      ],
+      "text": [
+        "Bảy năm và ba chiếc giá sách sau, chúng mình đã sẵn sàng viết tiếp câu chuyện ở một mái nhà chung.",
+        "Seven years and three bookshelves later, we’re ready to write the next chapter under one roof."
+      ],
+      "image": "img/cover.webp",
+      "focus": "90% center"
+    }
+  ]
+}
