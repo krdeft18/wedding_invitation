@@ -1,3 +1,4 @@
+import {dressGuide} from './js/dress.js';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import fs from 'node:fs';
@@ -44,6 +45,12 @@ for (const lang of [0,1]) {
   }
   assert.equal(mediaUI(ctx).html.includes('data-photo'), Boolean(c.sections.gallery && c.media.gallery.length));
   assert.equal(preview(ctx), '');
+  const guide=dressGuide({...ctx,c:{...c, sections:{dress:true},paletteNames:[],palette:['#a8b7c6','#513e39','bad;value']}});
+  assert.equal(guide.html.match(/data-shade=/g).length,2);
+  assert.equal(guide.html.match(/data-look=/g).length,4);
+  assert.ok(guide.html.includes(lang?'Espresso':'Nâu espresso'));
+  assert.ok(!guide.html.includes('bad;value'));
+  assert.equal(dressGuide({...ctx,c:{...c,sections:{dress:false}}}).html,'');
 }
 const nodes = {};
 global.document = {querySelector:s=>nodes[s]??={},querySelectorAll:()=>[]};

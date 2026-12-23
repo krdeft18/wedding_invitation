@@ -18,7 +18,7 @@ for (const path of mediaFiles(config)) {
 for(const file of ['styles','cinema','dusk']){
   page=page.replace('<link rel="stylesheet" href="'+file+'.css" />','<style>'+text(file+'.css')+'</style>');
 }
-const modules=['config','book','motion','events','media','preview'].map(k=>text('js/'+k+'.js').replaceAll('export function','function')).join('\n');
+const modules=['config','dress','book','motion','events','media','preview'].map(k=>text('js/'+k+'.js').replaceAll('export function','function')).join('\n');
 const input=JSON.stringify([config,assets]).replaceAll('<','\\u003c');
 const script=modules+'\n'+text('main.js').replace(/^import .*;$/gm,'').replace(/const res=await fetch[^]*?const c=await res.json\(\);/,()=>`const [raw,files]=${input};
  const c=JSON.parse(JSON.stringify(raw),(k,v)=>typeof v==='string'&&Object.hasOwn(files,v)?files[v]:v);`);
