@@ -1,0 +1,26 @@
+# Build output and local exports
+/dist/
+/Dusk.html
+*.zip
+*.patch
+*.log
+
+# Keep local data and credentials out of Git
+.env
+.env.*
+!.env.example
+private/
+guest-list/
+test-results/
+playwright-report/
+.vscode/
+.idea/
+Thumbs.db
+
+.DS_Store
+.vercel
+node_modules/
+.raw/
+
+.venv/
+__pycache__/

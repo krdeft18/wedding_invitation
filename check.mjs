@@ -1,0 +1,61 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import fs from 'node:fs';
+import {build, mediaFiles} from './scripts/build.mjs';
+import {normalizeEvents} from './js/config.js';
+import {eventUI, countdown} from './js/events.js';
+import {mediaUI} from './js/media.js';
+import {preview} from './js/preview.js';
+
+build();
+const read = file => fs.readFileSync('dist/' + file, 'utf8');
+const c = JSON.parse(read('wedding.json'));
+const featured = normalizeEvents(c);
+const files = fs.readdirSync('dist', {recursive:true, withFileTypes:true});
+for (const f of files.filter(entry => entry.isFile() && entry.name.endsWith('.js'))) {
+  execFileSync(process.execPath, ['--check', f.parentPath + '/' + f.name]);
+}
+for (const [, path] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
+  if (!path.startsWith('https://')) assert.ok(!path.startsWith('/') && fs.existsSync('dist/' + path), path);
+}
+assert.equal(c.sections.rsvpPreview, false);
+assert.throws(() => normalizeEvents({...c, events:[featured,featured]}), /duplicate/);
+assert.throws(() => normalizeEvents({...c, coverEvent:'invalid!'}), /coverEvent/);
+assert.throws(() => mediaFiles({...c, media:{...c.media, cover:'img/../private/photo.jpg'}}));
+
+global.window = {location:{hostname:'localhost'}};
+global.Audio = class {};
+for (const lang of [0,1]) {
+  const t = (a,b) => Array.isArray(a) ? a[lang] : lang ? b : a;
+  const ctx = {c,h:String,t,names:c.couple.join(' & '),date:String,time:String};
+  const html = eventUI(ctx).html;
+  const calendars = [...html.matchAll(/href="(blob:[^"]+)"/g)];
+  assert.equal(calendars.length, c.events.length);
+  for (const [i,[,url]] of calendars.entries()) {
+    const calendar = await (await fetch(url)).text();
+    const event = c.events[i];
+    const utc = new Date(event.start).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+    assert.ok(calendar.includes('DTSTART:' + utc));
+    assert.ok(calendar.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
+    const title = t(event.title).replace(/[\\,;]/g, '\\$&').replace(/\r?\n/g, '\\n');
+    assert.ok(calendar.replaceAll('\r\n ','').includes(title));
+    assert.ok(html.includes('destination=' + event.lat + ',' + event.lng));
+    URL.revokeObjectURL(url);
+  }
+  assert.equal(mediaUI(ctx).html.includes('data-photo'), Boolean(c.sections.gallery && c.media.gallery.length));
+  assert.equal(preview(ctx), '');
+}
+const nodes = {};
+global.document = {querySelector:s=>nodes[s]??={},querySelectorAll:()=>[]};
+global.setInterval = () => {};
+for (const [stamp, hidden] of [
+  [Date.parse(c.events[0].start)-1000,false],
+  [Date.parse(featured.start),true],
+  [Math.max(...c.events.map(e=>Date.parse(e.end))),true]
+]) {
+  Date.now = () => stamp;
+  countdown({c,featured,t:x=>x,date:String,time:String,reduced:true});
+  assert.equal(nodes['#clock'].hidden, hidden);
+  if (!hidden) assert.ok(nodes['.countdown h2'].textContent.startsWith(featured.start));
+}
+console.log('Configuration, public assets, bilingual markup, calendars, links and countdown passed');
