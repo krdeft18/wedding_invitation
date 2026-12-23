@@ -41,10 +41,6 @@ export function animate(motion, reduced, onOpen) {
   function prepareHeroType() {
     var eyebrow = document.querySelector('[data-letters]');
     if (eyebrow) splitText(eyebrow, 0.85, 0.028, true);
-    var names = document.querySelectorAll('[data-letters-script]');
-    for (var i = 0; i < names.length; i++) {
-      splitText(names[i], 1.15 + i * 0.55, 0.062, false);
-    }
   }
 
   /* ---------------------------------------------------------------------------

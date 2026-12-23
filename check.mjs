@@ -20,6 +20,11 @@ for (const [, path] of read('index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
   if (!path.startsWith('https://')) assert.ok(!path.startsWith('/') && fs.existsSync('dist/' + path), path);
 }
 assert.equal(c.sections.rsvpPreview, false);
+assert.deepEqual(c.media,JSON.parse(fs.readFileSync('wedding.json','utf8')).media);
+for(const src of new Set([c.media.cover,c.media.hero,c.media.heroMobile,...Object.values(c.media.coverVariants||{})].filter(Boolean))){
+  assert.ok(fs.readFileSync(src).equals(fs.readFileSync('dist/'+src)), 'Photo changed during build: '+src);
+}
+console.log('Envelope',c.media.coverVariants||c.media.cover,'Opened scene',c.media.hero);
 assert.throws(() => normalizeEvents({...c, events:[featured,featured]}), /duplicate/);
 assert.throws(() => normalizeEvents({...c, coverEvent:'invalid!'}), /coverEvent/);
 assert.throws(() => mediaFiles({...c, media:{...c.media, cover:'img/../private/photo.jpg'}}));
@@ -40,10 +45,28 @@ for (const lang of [0,1]) {
     assert.ok(calendar.split('\r\n').every(line => Buffer.byteLength(line) <= 75));
     const title = t(event.title).replace(/[\\,;]/g, '\\$&').replace(/\r?\n/g, '\\n');
     assert.ok(calendar.replaceAll('\r\n ','').includes(title));
-    assert.ok(html.includes('destination=' + event.lat + ',' + event.lng));
+    const card=html.split('id="event-'+event.id+'"')[1].split('</article>')[0];
+    const point=event.lat+','+event.lng;
+    assert.ok(card.includes('href="https://www.google.com/maps/dir/?api=1&destination='+point+'">'+t('Chỉ đường','Directions')+'</a>'));
+    assert.ok(card.includes('href="https://maps.apple.com/place?coordinate='+point+'">Apple Maps</a>'));
+    const place=event.googleMaps||'https://www.google.com/maps/search/?api=1&query='+point;
+    assert.ok(card.includes('href="'+place+'">Google Maps</a>'));
     URL.revokeObjectURL(url);
   }
-  assert.equal(mediaUI(ctx).html.includes('data-photo'), Boolean(c.sections.gallery && c.media.gallery.length));
+  const album=mediaUI(ctx).html;
+  const n=c.sections.gallery ? c.media.gallery.length : 0;
+  assert.equal([...album.matchAll(/data-photo=/g)].length,n);
+  assert.equal([...album.matchAll(/data-slide=/g)].length,n>1?n:0);
+  assert.equal(album.includes('data-step='),n>1);
+  assert.doesNotMatch(album,/<video/i);
+  for (const size of [0,1,2,7,12]) {
+    const gallery=Array.from({length:size},(_,i)=>({src:'img/'+i+'.webp'}));
+    const test=mediaUI({...ctx,c:{...c,sections:{gallery:true},media:{gallery}}}).html;
+    assert.equal(test.includes('id="album"'),size>0);
+    assert.equal([...test.matchAll(/data-photo=/g)].length,size);
+    assert.equal([...test.matchAll(/data-slide=/g)].length,size>1?size:0);
+    assert.equal(test.includes('data-step='),size>1);
+  }
   assert.equal(preview(ctx), '');
   const guide=dressGuide({...ctx,c:{...c, sections:{dress:true},paletteNames:[],palette:['#a8b7c6','#513e39','bad;value']}});
   assert.equal(guide.html.match(/data-shade=/g).length,2);
@@ -65,4 +88,4 @@ for (const [stamp, hidden] of [
   assert.equal(nodes['#clock'].hidden, hidden);
   if (!hidden) assert.ok(nodes['.countdown h2'].textContent.startsWith(featured.start));
 }
-console.log('Configuration, public assets, bilingual markup, calendars, links and countdown passed');
+console.log('Configuration, public assets, bilingual markup, album sizes, calendars, links and countdown passed');

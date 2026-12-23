@@ -5,7 +5,7 @@
     "Trung Hiếu",
     "Hương Liên"
   ],
-  "monogram": "M",
+  "monogram": "H&L",
   "families": [
     {
       "side": [
@@ -30,16 +30,6 @@
       "city": "Vĩnh Phúc"
     }
   ],
-  "story": [
-    [
-      "Chúng mình gặp nhau trong một hiệu sách nhỏ ở Hà Nội. Minh nhường An cuốn cuối cùng, rồi xin một cái hẹn để được mượn lại.",
-      "We met in a little Hanoi bookshop. Minh gave An the last copy, then asked for a date to borrow it back."
-    ],
-    [
-      "Bảy năm và ba chiếc giá sách sau, chúng mình đã sẵn sàng viết tiếp câu chuyện ở một mái nhà chung.",
-      "Seven years and three bookshelves later, we’re ready to write the next chapter under one roof."
-    ]
-  ],
   "events": [
     {
       "id": "vu-quy",
@@ -55,8 +45,8 @@
       ],
       "venue": "Tại tư gia",
       "address": "Nhà 35, ngõ 96, thôn Nam, xã Phúc Thọ, Hà Nội",
-      "lat": 20.937,
-      "lng": 106.322,
+      "lat": 21.0868956,
+      "lng": 105.5864047,
       "image": "img/roses.webp",
       "notes": [
         "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
@@ -78,7 +68,8 @@
           "Tiệc trà",
           "Tea reception"
         ]
-      ]
+      ],
+      "googleMaps": "https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+m%E1%BA%A7m+non+Hoa+Mai/@21.0868956,105.5864047,17z/data=!3m1!4b1!4m6!3m5!1s0x3134582ee51d0c51:0x4f34f7ecf9a5a073!8m2!3d21.0868956!4d105.5864047!16s%2Fg%2F11hcdxt5x1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "id": "an-com",
@@ -94,8 +85,8 @@
       ],
       "venue": "Tại tư gia",
       "address": "Nhà 35, ngõ 96, thôn Nam, xã Phúc Thọ, Hà Nội",
-      "lat": 20.937,
-      "lng": 106.322,
+      "lat": 21.0868956,
+      "lng": 105.5864047,
       "image": "img/roses.webp",
       "notes": [
         "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
@@ -117,7 +108,8 @@
           "Tiệc trà",
           "Tea reception"
         ]
-      ]
+      ],
+      "googleMaps": "https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+m%E1%BA%A7m+non+Hoa+Mai/@21.0868956,105.5864047,17z/data=!3m1!4b1!4m6!3m5!1s0x3134582ee51d0c51:0x4f34f7ecf9a5a073!8m2!3d21.0868956!4d105.5864047!16s%2Fg%2F11hcdxt5x1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "id": "reception",
@@ -133,8 +125,8 @@
       ],
       "venue": "Tại tư gia",
       "address": "Số 1, Lương Như Học, Tân Hưng, Hải Phòng",
-      "lat": 21.048,
-      "lng": 105.837,
+      "lat": 20.9203889,
+      "lng": 106.3276389,
       "image": "img/venue.webp",
       "notes": [
         "Sảnh Hoa, tầng hai. Bãi đỗ xe cạnh cổng chính.",
@@ -161,7 +153,8 @@
           "Điệu nhảy đầu tiên",
           "First dance"
         ]
-      ]
+      ],
+      "googleMaps": "https://www.google.com/maps/place/20%C2%B055'13.4%22N+106%C2%B019'39.5%22E/@20.9203889,106.3276389,19z/data=!3m1!4b1!4m4!3m3!8m2!3d20.9203889!4d106.3276389?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
   "contact": {
@@ -185,50 +178,115 @@
     "Your presence is our greatest gift."
   ],
   "media": {
-    "hero": "img/hero.webp",
-    "heroMobile": "img/hero.webp",
-    "focus": "50% 58%",
-    "portrait": "img/roses.webp",
-    "film": "media/film.mp4",
-    "poster": "img/venue.webp",
+    "hero": "img/melia.webp",
+    "heroMobile": "img/melia.webp",
+    "focus": "50% 50%",
     "music": "media/dawn.mp3",
     "volume": 0.32,
     "playOnOpen": true,
     "slideSeconds": 5,
     "gallery": [
       {
-        "src": "img/cover.webp",
-        "focus": "90% center",
+        "src": "img/album/_DSC4587.jpg",
+        "thumb": "img/album/cards/_DSC4587.webp",
+        "focus": "50% 27%",
         "caption": [
-          "Mình và nhau",
-          "Just us"
+          "Trung Hiếu & Hương Liên",
+          "Trung Hiếu & Hương Liên"
+        ],
+        "alt": [
+          "Hiếu và Liên nắm tay nhau, tươi cười bước về phía trước.",
+          "Hiếu and Liên walking hand in hand, smiling at the camera."
         ]
       },
       {
-        "src": "img/hero.webp",
+        "src": "img/album/_DSC4473.jpg",
+        "thumb": "img/album/cards/_DSC4473.webp",
+        "focus": "56% 30%",
         "caption": [
-          "Nắng chiều",
-          "Golden hour"
+          "Tựa vào nhau",
+          "By your side"
+        ],
+        "alt": [
+          "Liên tựa vào Hiếu bên tán lá xanh, tay cầm bó hoa trắng.",
+          "Liên leaning against Hiếu among green leaves and white flowers."
         ]
       },
       {
-        "src": "img/roses.webp",
+        "src": "img/album/_DSC4283.jpg",
+        "thumb": "img/album/cards/_DSC4283.webp",
+        "focus": "53% 30%",
         "caption": [
-          "Bó hoa cưới",
-          "The bouquet"
+          "Dưới khăn voan",
+          "Under the veil"
+        ],
+        "alt": [
+          "Hiếu và Liên nhìn nhau qua lớp khăn voan ngập nắng.",
+          "Hiếu and Liên facing each other beneath a sunlit veil."
         ]
       },
       {
-        "src": "img/venue.webp",
+        "src": "img/album/_DSC4964.jpg",
+        "thumb": "img/album/cards/_DSC4964.webp",
+        "focus": "50% 40%",
         "caption": [
-          "Bên hồ",
-          "By the lake"
+          "Chạm tới trời xanh",
+          "Reaching for the sky"
+        ],
+        "alt": [
+          "Hiếu nhấc bổng Liên khi cô giơ cao bó hoa dưới bầu trời xanh.",
+          "Hiếu lifting Liên as she holds her bouquet high against the blue sky."
+        ]
+      },
+      {
+        "src": "img/album/_DSC5010.jpg",
+        "thumb": "img/album/cards/_DSC5010.webp",
+        "focus": "36% 50%",
+        "caption": [
+          "Gió trên đồi",
+          "A hilltop breeze"
+        ],
+        "alt": [
+          "Liên ngồi trên tường đá, khăn voan bay trong gió trước triền núi.",
+          "Liên seated on a stone wall, her veil trailing in the wind against the hills."
+        ]
+      },
+      {
+        "src": "img/album/_DSC5060.jpg",
+        "thumb": "img/album/cards/_DSC5060.webp",
+        "focus": "49% 64%",
+        "caption": [
+          "Khi đèn lên",
+          "At dusk"
+        ],
+        "alt": [
+          "Hiếu và Liên tựa bên lan can dưới ánh đèn lúc chạng vạng.",
+          "Hiếu and Liên by a railing beneath glowing lamps at dusk."
+        ]
+      },
+      {
+        "src": "img/album/_DSC5100.jpg",
+        "thumb": "img/album/cards/_DSC5100.webp",
+        "focus": "45% 0%",
+        "caption": [
+          "Bình yên bên anh",
+          "A quiet moment"
+        ],
+        "alt": [
+          "Liên tựa đầu lên tay Hiếu, bó hoa trắng đặt trên váy.",
+          "Liên resting against Hiếu with white flowers on her dress."
         ]
       }
     ],
-    "cover": "img/cover.webp",
-    "coverFocus": "88% 42%",
-    "coverMobileFocus": "90% 44%"
+    "cover": "img/DSC4223-4096.jpg",
+    "coverFocus": "73% 7%",
+    "coverMobileFocus": "74% 8%",
+    "mobileFocus": "76% 50%",
+    "coverVariants": {
+      "2400": "img/DSC4223-2400.jpg",
+      "4096": "img/DSC4223-4096.jpg",
+      "6000": "img/DSC4223-6000.jpg"
+    }
   },
   "theme": {
     "cream": "#faf6eb",
@@ -247,13 +305,11 @@
     "parallax": 1,
     "zoomSeconds": 26,
     "revealSeconds": 1.1,
-    "grain": true
+    "grain": false
   },
   "sections": {
     "families": true,
-    "story": true,
     "gallery": true,
-    "film": true,
     "dress": true,
     "gift": true,
     "rsvpPreview": true
@@ -262,44 +318,5 @@
     "Trong mọi kiếp, vẫn là em.",
     "In every lifetime, you."
   ],
-  "coverEvent": "reception",
-  "memories": [
-    {
-      "year": "2020",
-      "title": [
-        "Cuốn sách cuối cùng",
-        "The last copy"
-      ],
-      "text": [
-        "Chúng mình gặp nhau trong một hiệu sách nhỏ ở Hà Nội. Minh nhường An cuốn cuối cùng, rồi xin một cái hẹn để được mượn lại.",
-        "We met in a little Hanoi bookshop. Minh gave An the last copy, then asked for a date to borrow it back."
-      ],
-      "image": "img/venue.webp"
-    },
-    {
-      "year": "2025",
-      "title": [
-        "Một lời hẹn bên hồ",
-        "An afternoon by the lake"
-      ],
-      "text": [
-        "Giữa những trang sách cũ, An tìm thấy một dòng chữ mới. “Mình về chung một nhà nhé?”",
-        "Between the pages of that old book, An found a new line. “Will you marry me?”"
-      ],
-      "image": "img/hero.webp"
-    },
-    {
-      "year": "2027",
-      "title": [
-        "Trang mới",
-        "A new chapter"
-      ],
-      "text": [
-        "Bảy năm và ba chiếc giá sách sau, chúng mình đã sẵn sàng viết tiếp câu chuyện ở một mái nhà chung.",
-        "Seven years and three bookshelves later, we’re ready to write the next chapter under one roof."
-      ],
-      "image": "img/cover.webp",
-      "focus": "90% center"
-    }
-  ]
+  "coverEvent": "reception"
 }

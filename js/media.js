@@ -1,19 +1,30 @@
-export function mediaUI({c,h,t,notify,reduced}){
+export function mediaUI({c,h,t,notify,reduced,photoAttrs=()=>'',portrait}){
   const m=c.media, photos=m.gallery, $=s=>document.querySelector(s);
-  const gallery=c.sections.gallery&&photos.length;
-  const film=c.sections.film&&m.film;
-  const html=(gallery?`<section class="band" id="album">
-    <p class="kicker">${t('Album ảnh','Photographs')}</p><h2 class="heading heading--script">${t('Những khoảnh khắc','Little moments')}</h2>
-    <div class="photos">${photos.map((p,i)=>`<button data-photo="${i}" data-reveal="wipe">
-    <img src="${h(p.thumb||p.src)}" alt="${h(t(p.caption))}" style="object-position:${h(p.focus||'center')}" loading="lazy" decoding="async">
-    <span>0${i+1}  /  ${h(t(p.caption))}</span></button>`).join('')}</div></section>`:'')+
-    (film?`<section class="band movie"><p class="kicker">${t('Phim cưới','Our film')}</p>
-    <video controls playsinline preload="none" data-reveal="wipe" poster="${h(m.poster)}" src="${h(m.film)}"></video></section>`:'');
+  const count=photos.length;
+  const gallery=c.sections.gallery && count>0;
+  const title=t('Album ảnh','Photographs');
+  const caption=i=>t(photos[i].caption) || t('Ảnh ','Photo ')+(i+1);
+  const alt=i=>t(photos[i].alt)||caption(i);
+  const previous=t('Ảnh trước','Previous photo'), next=t('Ảnh sau','Next photo');
+  const html=gallery?`<section class="band" id="album" aria-labelledby="album-title">
+    <h2 id="album-title" class="heading heading--script">${title}</h2>
+    <div class="album-stage">
+      <div class="album-track">${photos.map((p,i)=>`
+        <button type="button" data-photo="${i}" tabindex="-1">
+          <img ${photoAttrs(p.thumb||p.src)} src="${h(p.thumb||p.src)}" draggable="false" alt="${h(alt(i))}"
+            style="object-position:${h(p.focus||'center')}" loading="lazy" decoding="async">
+        </button>`).join('')}</div>
+      ${count>1?`<button type="button" class="album-arrow" data-step="-1" aria-label="${previous}">‹</button>
+        <button type="button" class="album-arrow" data-step="1" aria-label="${next}">›</button>`:''}
+    </div>
+    <p class="album-caption" aria-live="polite" aria-atomic="true"></p>
+    ${count>1?`<div class="album-dots" role="group" aria-label="${t('Chọn ảnh','Choose a photo')}">${photos.map((_,i)=>
+      `<button type="button" data-slide="${i}" aria-label="${t('Đến ảnh ','Go to photo ')}${i+1}"></button>`).join('')}</div>`:''}
+  </section>`:'';
+
   const music=m.music?new Audio(m.music):null;
   const audioButton=music?'<button id="music" aria-pressed="false">♫</button>':'';
-  let resume=false;
   function update(){
-    if(!music)return;
     $('#music').setAttribute('aria-pressed',String(!music.paused));
     $('#music').title=music.paused?t('Bật nhạc','Play music'):t('Tắt nhạc','Pause music');
     $('#music').setAttribute('aria-label',$('#music').title);
@@ -31,51 +42,115 @@ export function mediaUI({c,h,t,notify,reduced}){
     }catch{notify(t('Chạm ♫ để thử lại','Tap ♫ to try again'))}
   }
   function wire(){
-    if(gallery)wireViewer();
+    if(gallery)wireAlbum();
     if(!music)return;
     music.loop=true;music.onplay=music.onpause=update;update();
-    const video=$('video');
-    $('#music').onclick=()=>{
-      if(!music.paused){music.pause();return}
-      resume=false;video?.pause();play();
-    };
-    if(video){
-      video.onplay=()=>{resume=!music.paused;music.pause()};
-      video.onpause=()=>{if(resume)play();resume=false};
-    }
+    $('#music').onclick=()=>music.paused?play():music.pause();
   }
-  function wireViewer(){
-    const dialog=$('#viewer'),img=$('#viewer img');
-    const labels=[t('Trước','Previous'),t('Trình chiếu','Slideshow'),t('Sau','Next'),t('Đóng','Close')];
-    $('.controls').innerHTML=['←','▶','→','×'].map((icon,i)=>`<button aria-label="${labels[i]}">${icon}</button>`).join('');
-    const [prev,auto,next,close]=dialog.querySelectorAll('button');
-    let i=0,timer,x;
-    function show(index){
-      i=(index+photos.length)%photos.length;
-      const p=photos[i];
-      img.src=p.src;img.alt=t(p.caption);
-      $('#viewer p').textContent=(i+1)+' / '+photos.length+'  ·  '+img.alt;
-      if(!reduced)img.animate([{opacity:.15,transform:'scale(.98)'},{opacity:1,transform:'scale(1)'}],{duration:420});
+  function wireAlbum(){
+    const album=$('#album'), track=$('.album-track');
+    const cards=[...track.querySelectorAll('[data-photo]')];
+    const dots=[...album.querySelectorAll('[data-slide]')];
+    const dialog=$('#viewer'),img=$('#viewer img'),status=$('.album-caption');
+    const labels=[previous,t('Trình chiếu','Slideshow'),next,t('Đóng','Close')];
+    $('.controls').innerHTML=['←','▶','→','×'].map((icon,i)=>
+      `<button type="button" aria-label="${labels[i]}">${icon}</button>`).join('');
+    const [prev,auto,forward,close]=dialog.querySelectorAll('button');
+    if(count===1)prev.hidden=auto.hidden=forward.hidden=true;
+    let current=0,timer;
+    function select(index){
+      current=(index+count)%count;
+      const half=Math.floor(count/2);
+      const focusCard=track.contains(document.activeElement);
+      cards.forEach((card,i)=>{
+        // Use the nearest position in the circular stack, with no cloned images.
+        const offset=(i-current+count+half)%count-half;
+        const depth=Math.abs(offset);
+        card.style.setProperty('--side',Math.sign(offset));
+        card.style.zIndex=String(10-Math.min(depth,9));
+        card.dataset.depth=Math.min(depth,4);
+        card.tabIndex=depth===0?0:-1;
+        card.toggleAttribute('inert',depth>3);
+        if(dots[i])dots[i].setAttribute('aria-current',String(i===current));
+      });
+      if(focusCard)cards[current].focus({preventScroll:true});
+      status.textContent=caption(current);
+      const active=dots[current];
+      if(active){
+        const row=active.parentElement;
+        row.scrollLeft=active.offsetLeft+(active.offsetWidth-row.clientWidth)/2;
+      }
+      if(dialog.open){
+        const src=photos[current].src;
+        if(src===m.cover&&portrait?.srcset){
+          img.sizes=portrait.sizes;img.srcset=portrait.srcset;
+        }else{
+          img.removeAttribute('srcset');img.removeAttribute('sizes');
+        }
+        img.src=src;img.alt=alt(current);
+        $('#viewer-label').textContent=(current+1)+' / '+count+'  ·  '+caption(current);
+        if(!reduced)img.animate([{opacity:.25,transform:'scale(.99)'},{opacity:1,transform:'none'}],{duration:320});
+      }
     }
-    function stop(){clearInterval(timer);timer=null;auto.textContent='▶';auto.setAttribute('aria-pressed','false')}
-    document.querySelectorAll('[data-photo]').forEach(b=>b.onclick=()=>{
-      show(+b.dataset.photo);dialog.showModal();document.body.classList.add('viewing');
+    function stop(){
+      clearInterval(timer);timer=null;auto.textContent='▶';auto.setAttribute('aria-pressed','false');
+    }
+    function step(dir){stop();select(current+dir)}
+    function keys(e){
+      if(e.altKey||e.ctrlKey||e.metaKey)return;
+      if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
+        e.preventDefault();
+        step(e.key==='ArrowRight'?1:-1);
+        if(e.target.matches('[data-slide]'))dots[current].focus({preventScroll:true});
+      }
+    }
+    // A horizontal drag navigates. Ordinary vertical gestures still scroll the invitation.
+    function swipe(area){
+      let start,suppress=false;
+      area.addEventListener('pointerdown',e=>{
+        if(!e.isPrimary||e.button!==0){start=null;return}
+        suppress=false;
+        start=[e.clientX,e.clientY];
+        e.target.setPointerCapture(e.pointerId);
+      });
+      area.addEventListener('pointercancel',()=>{start=null});
+      area.addEventListener('pointerup',e=>{
+        if(!start)return;
+        const dx=e.clientX-start[0],dy=e.clientY-start[1];
+        start=null;
+        if(Math.abs(dx)>32 && Math.abs(dx)>1.3*Math.abs(dy)){
+          suppress=true;
+          step(-Math.sign(dx));
+        }
+      });
+      area.addEventListener('click',e=>{
+        if(suppress&&e.detail){e.preventDefault();e.stopPropagation()}
+        suppress=false;
+      },true);
+    }
+    cards.forEach((card,i)=>card.onclick=()=>{
+      if(i!==current){select(i);return}
+      dialog.showModal();
+      document.body.classList.add('viewing');
+      select(i);
     });
-    prev.onclick=()=>show(i-1);next.onclick=()=>show(i+1);close.onclick=()=>dialog.close();
-    dialog.onclose=()=>{stop();document.body.classList.remove('viewing')};
+    dots.forEach((dot,i)=>dot.onclick=()=>select(i));
+    album.querySelectorAll('[data-step]').forEach(b=>b.onclick=()=>step(Number(b.dataset.step)));
+    album.onkeydown=dialog.onkeydown=keys;
+    img.draggable=false;
+    if(count>1){swipe(track);swipe(img)}
+    prev.onclick=()=>step(-1);forward.onclick=()=>step(1);close.onclick=()=>dialog.close();
+    dialog.onclose=()=>{
+      stop();document.body.classList.remove('viewing');
+      cards[current].focus({preventScroll:true});
+    };
     dialog.onclick=e=>{if(e.target===dialog)dialog.close()};
     auto.onclick=()=>{
       if(timer)return stop();
-      timer=setInterval(next.onclick,Math.max(2,m.slideSeconds)*1000);
+      timer=setInterval(()=>select(current+1),Math.max(2,m.slideSeconds||5)*1000);
       auto.textContent='Ⅱ';auto.setAttribute('aria-pressed','true');
     };
-    dialog.onkeydown=e=>{if(e.key==='ArrowRight')next.click();if(e.key==='ArrowLeft')prev.click()};
-    img.ontouchstart=e=>{x=e.touches.length===1?e.touches[0].clientX:null};
-    img.ontouchend=e=>{
-      if(x===null||e.touches.length)return;
-      const dx=e.changedTouches[0].clientX-x;
-      if(Math.abs(dx)>45)show(i-Math.sign(dx));
-    };
+    select(0);
   }
   return {html,audioButton,wire,start:skip=>{if(!skip&&music&&m.playOnOpen)play()}};
 }

@@ -24,3 +24,6 @@ node_modules/
 
 .venv/
 __pycache__/
+
+# Camera originals for the album stay local
+/img/new_for_album/
