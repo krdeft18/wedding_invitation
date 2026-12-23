@@ -17,7 +17,7 @@ jobs:
   verify:
     name: Check site
     if: github.event.action != 'closed' || (github.event.pull_request.merged == true && github.base_ref == 'main')
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v6
@@ -50,7 +50,7 @@ jobs:
     name: Publish to GitHub Pages
     if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main'
     needs: verify
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 12
     permissions:
       contents: read
