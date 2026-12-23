@@ -3,27 +3,25 @@ name: Wedding Pages
 on:
   pull_request:
     branches: [main, develop]
-    types: [opened, synchronize, reopened, ready_for_review, closed]
+  push:
+    branches: [main]
 
 permissions:
   contents: read
 
-# Cancel superseded PR tests. Serialize production runs without interrupting a deployment.
-concurrency:
-  group: wedding-pages-${{ github.event.action == 'closed' && github.event.pull_request.merged && github.base_ref == 'main' && 'production' || github.event.pull_request.number }}
-  cancel-in-progress: ${{ github.event.action != 'closed' }}
-
 jobs:
   verify:
     name: Check site
-    if: github.event.action != 'closed' || (github.event.pull_request.merged == true && github.base_ref == 'main')
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      pull-requests: read
+    outputs:
+      publish: ${{ steps.release.outputs.publish }}
     steps:
       - uses: actions/checkout@v6
         with:
-          # On open PRs test the proposed merge. On merge publish the resulting commit.
-          ref: ${{ github.event.action == 'closed' && github.event.pull_request.merge_commit_sha || github.sha }}
           persist-credentials: false
       - uses: actions/setup-node@v6
         with:
@@ -40,18 +38,45 @@ jobs:
         run: |
           uv run --no-project --python 3.11 --with playwright==1.55.0 python -m playwright install --with-deps chromium
           uv run --no-project --python 3.11 --with playwright==1.55.0 python tests/browser.py
+
+      # Never upload a PR's synthetic merge ref. A push must match a completed merge.
+      - name: Confirm this commit came from a merged PR into main
+        id: release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && !github.event.deleted
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          for delay in 0 5 15; do
+            sleep "$delay"
+            prs=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/pulls?per_page=100")
+            if jq -e --arg sha "$GITHUB_SHA" --arg repo "$GITHUB_REPOSITORY" '
+              any(.[]; .merged_at != null and .base.ref == "main"
+                and .base.repo.full_name == $repo and .merge_commit_sha == $sha)
+            ' <<< "$prs" > /dev/null; then
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          done
+          echo "publish=false" >> "$GITHUB_OUTPUT"
+          echo "::notice::No merged PR matches this main commit. Skipping publication."
+
       - name: Upload only the tested public files
-        if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main'
+        if: steps.release.outputs.publish == 'true'
         uses: actions/upload-pages-artifact@v5.0.1
         with:
           path: dist
 
   deploy:
     name: Publish to GitHub Pages
-    if: github.event.action == 'closed' && github.event.pull_request.merged == true && github.base_ref == 'main'
     needs: verify
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.verify.outputs.publish == 'true'
     runs-on: ubuntu-24.04
     timeout-minutes: 12
+    concurrency:
+      group: wedding-pages-production
+      cancel-in-progress: false
     permissions:
       contents: read
       pages: write
@@ -64,10 +89,9 @@ jobs:
         id: head
         env:
           GH_TOKEN: ${{ github.token }}
-          EXPECTED: ${{ github.event.pull_request.merge_commit_sha }}
         run: |
           current=$(gh api "repos/$GITHUB_REPOSITORY/commits/main" --jq .sha)
-          if [[ "$current" == "$EXPECTED" ]]; then
+          if [[ "$current" == "$GITHUB_SHA" ]]; then
             echo "current=true" >> "$GITHUB_OUTPUT"
           else
             echo "::notice::main has advanced. Skipping stale deployment."
