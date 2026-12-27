@@ -129,8 +129,6 @@ export function animate(motion, reduced, onOpen) {
 
   function wireScrollMotion() {
     var layers = Array.prototype.slice.call(document.querySelectorAll('[data-parallax]'));
-    var timeline = document.getElementById('timeline');
-    var fill = document.getElementById('timelineFill');
     var queued = false;
 
     function frame() {
@@ -148,12 +146,6 @@ export function animate(motion, reduced, onOpen) {
         el.style.transform = 'translate3d(0,' + offset.toFixed(2) + 'px,0)';
       });
 
-      if (timeline && fill) {
-        var r = timeline.getBoundingClientRect();
-        var progress = (vh * 0.72 - r.top) / r.height;
-        progress = Math.min(1, Math.max(0, progress));
-        fill.style.scale = '1 ' + progress.toFixed(3);
-      }
     }
 
     function onScroll() {

@@ -37,7 +37,7 @@ export function build() {
   const c = JSON.parse(readFileSync(join(root, 'wedding.json'), 'utf8'));
   normalizeEvents(c);
   const files = [
-    'index.html', 'styles.css', 'cinema.css', 'dusk.css', 'main.js',
+    'styles.css', 'cinema.css', 'dusk.css', 'main.js',
     'js/config.js', 'js/events.js', 'js/book.js', 'js/media.js',
     'js/dress.js', 'js/motion.js', 'js/preview.js', ...mediaFiles(c)
   ];
@@ -55,8 +55,27 @@ export function build() {
   }
   // The local RSVP demo has no backend. Never show it to guests.
   c.sections.rsvpPreview = false;
-  writeFileSync(join(dist, 'wedding.json'), JSON.stringify(c) + '\n');
-  console.log('Built dist/ with', files.length + 1, 'files');
+  // Keep assets at the project root. Each directory gets its own guest data.
+  const template = readFileSync(join(root,'index.html'),'utf8');
+  const page = template.replace(/(src|href)="(main\.js|[a-z]+\.css)"/g, '$1="../$2"');
+  const shared = mediaFiles(c);
+  for(const event of c.events){
+    const dir=join(dist,event.id);
+    mkdirSync(dir);
+    const config={...c,events:[event]};
+    const content=JSON.stringify(config,(_,v)=>shared.has(v)?'../'+v:v);
+    const title=[c.couple.join(' & '),event.title[0],event.start.slice(0,10)].join(' · ')
+      .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
+    writeFileSync(join(dir,'index.html'),page.replaceAll('Thiệp cưới · Wedding',()=>title));
+    writeFileSync(join(dir,'wedding.json'),content+'\n');
+  }
+  const {language,timezone,couple,theme,motion,media}=c;
+  const menu={directory:true,language,timezone,couple,theme,motion,
+    media:{cover:media.coverVariants?.[2400]||media.cover||media.hero,coverFocus:media.coverFocus,coverMobileFocus:media.coverMobileFocus},
+    events:c.events.map(({id,title,start,end,lat,lng})=>({id,title,start,end,lat,lng}))};
+  writeFileSync(join(dist,'index.html'),template);
+  writeFileSync(join(dist,'wedding.json'),JSON.stringify(menu)+'\n');
+  console.log('Built dist/ with shared assets and',c.events.map(e=>e.id+'/').join(', '));
 }
 
 if (import.meta.main) build();

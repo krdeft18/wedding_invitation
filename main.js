@@ -2,7 +2,7 @@ import {dressGuide} from './js/dress.js';
 import {normalizeEvents} from './js/config.js';
 import {opening} from './js/book.js';
 import {animate} from './js/motion.js';
-import {eventUI,countdown} from './js/events.js';
+import {eventUI,countdown,directory} from './js/events.js';
 import {mediaUI} from './js/media.js';
 import {preview,bindPreview} from './js/preview.js';
 
@@ -24,7 +24,7 @@ async function init(){
   const format=opts=>new Intl.DateTimeFormat(t('vi-VN','en-GB'),{timeZone:c.timezone,...opts});
   const day=format({dateStyle:'full'}),hour=format({hour:'2-digit',minute:'2-digit',hourCycle:'h23'});
   const date=v=>day.format(new Date(v)),time=v=>hour.format(new Date(v));
-  const featured = normalizeEvents(c);
+  normalizeEvents(c);
   const names=c.couple.join(' & '),m=c.media,s=c.sections;
   const reduced=!c.motion.enabled||matchMedia('(prefers-reduced-motion:reduce)').matches;
   root.classList.toggle('still',reduced);
@@ -32,10 +32,25 @@ async function init(){
   root.style.setProperty('--zoom',c.motion.zoomSeconds+'s');
   root.style.setProperty('--reveal',c.motion.revealSeconds+'s');
   $('.grain').hidden=!c.motion.grain;
-  document.title=names+' · '+t('Thiệp cưới','Wedding invitation');
-  $('meta[name=description]').content=document.title+' · '+date(featured.start);
+  const params=new URLSearchParams(location.search);
+  params.set('lang',t('en','vi'));
+  $('#language').textContent=t('EN','VI');
+  $('#language').href='?'+params;
   $('meta[name=theme-color]').content=c.theme.cream;
-  $('#language').textContent=t('EN','VI');$('#language').href=t('?lang=en','?lang=vi');
+  document.title=names+' · '+t('Thiệp mời','Wedding invitation');
+  // Local source and the portable preview can switch events via a query.
+  // Published guest pages already contain just the selected event.
+  if(c.events.length>1 || c.directory){
+    const selection=!c.directory && c.events.find(e=>e.id===params.get('event'));
+    if(!selection){
+      directory({c,t,h,names,time,format});
+      return;
+    }
+    c.events=[selection];
+  }
+  const featured=c.events[0];
+  document.title+=' · '+t(featured.title);
+  $('meta[name=description]').content=document.title+' · '+date(featured.start)+' · '+time(featured.start);
   $('#skip').textContent=t('Địa điểm ↓','Venues ↓');
   $('.seal__monogram').textContent=c.monogram;
   const hero=$('.hero__img'),picture=document.createElement('picture');
@@ -47,7 +62,7 @@ async function init(){
   picture.append(hero);hero.src=m.hero;
   root.style.setProperty('--hero-focus',m.focus||'center');
   root.style.setProperty('--hero-mobile-focus',m.mobileFocus||m.focus||'center');
-  $('.hero__eyebrow').textContent=t('Chúng mình cưới','We’re getting married');
+  $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
   document.querySelectorAll('.hero__name').forEach((n,i)=>{
     n.textContent=c.couple[i];
   });
@@ -62,18 +77,17 @@ async function init(){
   // Reuse the selected file for the album and footer without a second download.
   const photoAttrs=src=>src===m.cover&&portrait.srcset
     ? 'sizes="'+portrait.sizes+'" srcset="'+h(portrait.srcset)+'"' : '';
-  const ctx={c,t,h,date,time,names,notify,reduced,featured,portrait,photoAttrs};
+  const ctx={c,t,h,date,time,format,names,notify,reduced,featured,portrait,photoAttrs};
   opening(ctx);
   const events=eventUI(ctx),media=mediaUI(ctx),dress=dressGuide(ctx);
   const band=(title,body)=>`<section class="band" data-reveal><p class="kicker">${title}</p>${body}</section>`;
   $('#content').innerHTML=
-    (s.families?band(t('Hai gia đình','Our families'),`<div class="families">${c.families.map(f=>`<div><h3>${h(t(f.side))}</h3>${f.parents.map(h).join('<br>')}<p><i>${h(f.city)}</i></p></div>`).join('')}</div>`):'')+
+    (s.families?band(t('Hai gia đình','Our families'),`<div class="families">${c.families.map(f=>`<div><h3>${h(t(f.side))}</h3>${f.parents.map(p=>'<p>'+h(p)+'</p>').join('')}</div>`).join('')}</div>`):'')+
     events.html+
     dress.html+
     media.html+
-    (s.gift?band(t('Quà cưới','Wedding gifts'),'<h2 class="heading">'+h(t(c.gift))+'</h2>'):'')+
-    preview(ctx)+`<footer class="band"><img class="endpaper" loading="lazy" alt="" ${photoAttrs(m.cover)} src="${h(m.cover||m.hero)}"><p class="kicker">${t('Chân thành cảm ơn','With love')}</p><div class="heading heading--script">${h(names)}</div><i>${h(t(c.dedication||""))}</i></footer>`;
-  $('#dock').innerHTML=media.audioButton+`<a href="#events">${t('Địa điểm','Venues')}</a><a href="#schedule">${t('Lịch trình','Schedule')}</a>${s.gallery&&m.gallery.length?'<a href="#album">Album</a>':''}<a href="#hero" aria-label="${t('Đầu trang','Top')}">↑</a>`;
+    preview(ctx)+`<footer class="band"><img class="endpaper" loading="lazy" alt="" ${photoAttrs(m.cover)} src="${h(m.cover||m.hero)}"><p class="kicker">${t('Chân thành cảm ơn','With love')}</p><div class="heading heading--script">${h(names)}</div></footer>`;
+  $('#dock').innerHTML=media.audioButton+`<a href="#events">${t('Địa điểm','Venue')}</a>${s.gallery&&m.gallery.length?'<a href="#album">Album</a>':''}<a href="#hero" aria-label="${t('Đầu trang','Top')}">↑</a>`;
   events.wire();dress.wire();media.wire();bindPreview(ctx);countdown(ctx);
   animate(c.motion,reduced,skip=>{$('#skip').hidden=true;media.start(skip)});
 }
