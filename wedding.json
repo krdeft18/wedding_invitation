@@ -59,21 +59,17 @@
         "Intimate Family Gathering"
       ],
       "start": "2027-01-15T16:00:00+07:00",
-      "end": "2027-01-15T19:00:00+07:00",
+      "end": "2027-01-15T21:30:00+07:00",
       "lunar": [
         "Mùng 8 tháng Chạp, Bính Ngọ",
         "8th day of the twelfth lunar month, Year of Binh Ngo"
       ],
       "venue": "Tại tư gia",
-      "address": "Nhà 35, ngõ 96, thôn Nam, xã Phúc Thọ, Hà Nội",
-      "lat": 21.0868956,
-      "lng": 105.5864047,
-      "image": "img/roses.webp",
-      "notes": [
-        "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
-        "Located opposite Hoa Mai Primary School."
-      ],
-      "googleMaps": "https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+m%E1%BA%A7m+non+Hoa+Mai/@21.0868956,105.5864047,17z/data=!3m1!4b1!4m6!3m5!1s0x3134582ee51d0c51:0x4f34f7ecf9a5a073!8m2!3d21.0868956!4d105.5864047!16s%2Fg%2F11hcdxt5x1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
+      "address": "Số 1, Lương Như Học, Tân Hưng, Hải Phòng",
+      "lat": 20.9203889,
+      "lng": 106.3276389,
+      "image": "img/venue.webp",
+      "googleMaps": "https://www.google.com/maps/place/20%C2%B055'13.4%22N+106%C2%B019'39.5%22E/@20.9203889,106.3276389,19z/data=!3m1!4b1!4m4!3m3!8m2!3d20.9203889!4d106.3276389?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
       "id": "wedding_reception",
