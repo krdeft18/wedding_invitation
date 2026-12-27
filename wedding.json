@@ -15,8 +15,7 @@
       "parents": [
         "Ông Nguyễn Trung Thiên",
         "Bà Phạm Thị Duyên"
-      ],
-      "city": "Hải Dương"
+      ]
     },
     {
       "side": [
@@ -26,13 +25,12 @@
       "parents": [
         "Ông Nguyễn Vũ Trụ",
         "Bà Trần Thị Kim Toàn"
-      ],
-      "city": "Phúc Thọ"
+      ]
     }
   ],
   "events": [
     {
-      "id": "vu-quy",
+      "id": "bride_ceremony",
       "title": [
         "Lễ vu quy",
         "Bride’s ceremony"
@@ -52,32 +50,15 @@
         "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
         "Located opposite Hoa Mai Primary School."
       ],
-      "schedule": [
-        [
-          "09:00",
-          "Đón khách",
-          "Welcome"
-        ],
-        [
-          "09:30",
-          "Lễ gia tiên",
-          "Family ceremony"
-        ],
-        [
-          "10:00",
-          "Tiệc trà",
-          "Tea reception"
-        ]
-      ],
       "googleMaps": "https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+m%E1%BA%A7m+non+Hoa+Mai/@21.0868956,105.5864047,17z/data=!3m1!4b1!4m6!3m5!1s0x3134582ee51d0c51:0x4f34f7ecf9a5a073!8m2!3d21.0868956!4d105.5864047!16s%2Fg%2F11hcdxt5x1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "id": "an-com",
+      "id": "bride_party",
       "title": [
         "Bữa cơm thân mật",
         "Intimate Family Gathering"
       ],
-      "start": "2027-01-15T16:30:00+07:00",
+      "start": "2027-01-15T16:00:00+07:00",
       "end": "2027-01-15T19:00:00+07:00",
       "lunar": [
         "Mùng 8 tháng Chạp, Bính Ngọ",
@@ -92,68 +73,25 @@
         "Địa điểm đối diện Trường Tiểu học Hoa Mai.",
         "Located opposite Hoa Mai Primary School."
       ],
-      "schedule": [
-        [
-          "09:00",
-          "Đón khách",
-          "Welcome"
-        ],
-        [
-          "09:30",
-          "Lễ gia tiên",
-          "Family ceremony"
-        ],
-        [
-          "10:00",
-          "Tiệc trà",
-          "Tea reception"
-        ]
-      ],
       "googleMaps": "https://www.google.com/maps/place/Tr%C6%B0%E1%BB%9Dng+m%E1%BA%A7m+non+Hoa+Mai/@21.0868956,105.5864047,17z/data=!3m1!4b1!4m6!3m5!1s0x3134582ee51d0c51:0x4f34f7ecf9a5a073!8m2!3d21.0868956!4d105.5864047!16s%2Fg%2F11hcdxt5x1?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     },
     {
-      "id": "reception",
+      "id": "wedding_reception",
       "title": [
         "Tiệc thành hôn",
         "Wedding reception"
       ],
-      "start": "2027-01-16T17:30:00+07:00",
+      "start": "2027-01-16T16:00:00+07:00",
       "end": "2027-01-16T21:30:00+07:00",
       "lunar": [
-        "Mùng 10 tháng Chạp, Bính Ngọ",
-        "10th day of the twelfth lunar month, Year of Binh Ngo"
+        "Mùng 9 tháng Chạp, Bính Ngọ",
+        "9th day of the twelfth lunar month, Year of Binh Ngo"
       ],
       "venue": "Tại tư gia",
       "address": "Số 1, Lương Như Học, Tân Hưng, Hải Phòng",
       "lat": 20.9203889,
       "lng": 106.3276389,
       "image": "img/venue.webp",
-      "notes": [
-        "Sảnh Hoa, tầng hai. Bãi đỗ xe cạnh cổng chính.",
-        "Flower Hall, second floor. Parking beside the main entrance."
-      ],
-      "schedule": [
-        [
-          "17:30",
-          "Đón khách",
-          "Welcome drinks"
-        ],
-        [
-          "18:00",
-          "Lễ thành hôn",
-          "Ceremony"
-        ],
-        [
-          "18:30",
-          "Khai tiệc",
-          "Dinner"
-        ],
-        [
-          "20:00",
-          "Điệu nhảy đầu tiên",
-          "First dance"
-        ]
-      ],
       "googleMaps": "https://www.google.com/maps/place/20%C2%B055'13.4%22N+106%C2%B019'39.5%22E/@20.9203889,106.3276389,19z/data=!3m1!4b1!4m4!3m3!8m2!3d20.9203889!4d106.3276389?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D"
     }
   ],
@@ -172,10 +110,6 @@
     "#8e997d",
     "#927664",
     "#513e39"
-  ],
-  "gift": [
-    "Sự hiện diện của bạn là món quà quý nhất.",
-    "Your presence is our greatest gift."
   ],
   "media": {
     "hero": "img/melia.webp",
@@ -295,7 +229,7 @@
     "gold": "#e2c58c",
     "gold-deep": "#866633",
     "ink": "#233629",
-    "script": "'Great Vibes',Georgia,serif",
+    "script": "'Great Vibes',Georgia,'Noto Serif','Playfair Display',serif",
     "display": "'Playfair Display',Georgia,serif",
     "sans": "Montserrat,Arial,sans-serif"
   },
@@ -311,12 +245,6 @@
     "families": true,
     "gallery": true,
     "dress": true,
-    "gift": true,
     "rsvpPreview": true
-  },
-  "dedication": [
-    "Trong mọi kiếp, vẫn là em.",
-    "In every lifetime, you."
-  ],
-  "coverEvent": "reception"
+  }
 }

@@ -1,5 +1,8 @@
 """Exercise the Pages artifact under a project URL, never the working tree."""
 import json
+import os
+import re
+from urllib.parse import parse_qs, urljoin, urlsplit
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -10,7 +13,7 @@ from threading import Thread
 from playwright.sync_api import expect, sync_playwright
 
 DIST = Path(__file__).resolve().parents[1] / "dist"
-CONFIG = json.loads((DIST / "wedding.json").read_text(encoding="utf-8"))
+MENU = json.loads((DIST / "wedding.json").read_text(encoding="utf-8"))
 PREFIX = "/wedding_invitation/"
 
 
@@ -19,7 +22,12 @@ def click_centered(locator):
     locator.click()
 
 
-def check(browser, origin, width, lang):
+def check(browser, origin, width, lang, event):
+    slug = event["id"]
+    config = json.loads((DIST / slug / "wedding.json").read_text(encoding="utf-8"))
+    assert len(config["events"]) == 1
+    selected = config["events"][0]
+    assert selected["id"] == slug
     page = browser.new_page(
         viewport={"width": width, "height": 820},
         device_scale_factor=3 if width == 390 else 1,
@@ -34,29 +42,42 @@ def check(browser, origin, width, lang):
 
     page.on("response", verify_response)
     # The build must work even if remote fonts are unavailable.
-    page.route("https://fonts.**", lambda route: route.abort())
+    page.route(re.compile(r"^https://fonts[.]"), lambda route: route.abort())
     page.goto(f"{origin}{PREFIX}?lang={lang}", wait_until="domcontentloaded")
+    expect(page.locator(".directory nav a")).to_have_count(len(MENU["events"]))
+    page.locator(f'.directory nav a[href^="{slug}/"]').click()
+    assert urlsplit(page.url).path == PREFIX + slug + "/"
     expect(page.locator("#events")).to_be_attached()
     expect(page.locator("html")).to_have_attribute("lang", lang)
+    expect(page.locator("#language")).to_have_attribute("href", "?lang=" + ("en" if lang == "vi" else "vi"))
+    expect(page.locator(".gate__eyebrow")).to_have_text(selected["title"][lang == "en"])
     page.locator(".portrait").evaluate("img => img.decode()")
-    media = CONFIG["media"]
+    media = config["media"]
     actual = page.locator(".portrait").evaluate("img => img.currentSrc")
     variants = media.get("coverVariants", {})
     if media.get("cover") in variants.values():
-        assert any(actual.endswith("/" + src) for src in variants.values()), actual
+        assert any(actual == urljoin(page.url, src) for src in variants.values()), actual
     else:
-        assert actual.endswith("/" + (media.get("cover") or media["hero"])), actual
+        assert actual == urljoin(page.url, media.get("cover") or media["hero"]), actual
     assert page.locator(".portrait").evaluate("el => getComputedStyle(el).transform") == "none"
     page.add_style_tag(content="#seal { animation: none !important }")
     page.locator("#seal" if width == 390 else "#skip").click()
     page.wait_for_selector("body.is-open")
-    expect(page.locator(".event")).to_have_count(len(CONFIG["events"]))
+    expect(page.locator(".event")).to_have_count(1)
+    expect(page.locator(".event h3")).to_have_text(selected["title"][lang == "en"])
+    expect(page.locator("address")).to_have_text(selected["address"])
+    expect(page.locator(".moment")).to_have_attribute("datetime", selected["start"])
+    expect(page.locator(".families p").first).to_be_visible()
+    assert page.locator(".families p").first.evaluate(
+        "el => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1"
+    )
+    expect(page.locator("#schedule, a[href='#schedule'], [download]")).to_have_count(0)
     expect(page.locator("#rsvpForm")).to_have_count(0)
     expect(page.locator("#book, .storybook, .movie, video")).to_have_count(0)
     page.locator(".hero__img").evaluate("img => img.decode()")
     scene = media.get("heroMobile") if width <= 700 else media["hero"]
-    assert page.locator(".hero__img").evaluate("img => img.currentSrc").endswith("/" + (scene or media["hero"]))
-    if width == 390 and CONFIG["motion"]["enabled"]:
+    assert page.locator(".hero__img").evaluate("img => img.currentSrc") == urljoin(page.url, scene or media["hero"])
+    if width == 390 and config["motion"]["enabled"]:
         assert page.locator(".hero__art").evaluate(
             "el => el.getAnimations().some(a => a.animationName === 'kenBurns' && a.playState === 'running')"
         )
@@ -64,11 +85,20 @@ def check(browser, origin, width, lang):
     # Finish decorative transitions before jumping to off-screen controls.
     page.add_style_tag(content="* { animation: none !important; transition:none !important }")
     page.locator("#dock a[href='#events']").click()
-    click_centered(page.locator("summary").first)
-    with page.expect_download() as result:
-        click_centered(page.locator("[download]").first)
-    assert b"BEGIN:VEVENT" in result.value.path().read_bytes()
-    if CONFIG["sections"].get("dress"):
+    actions = page.locator(".event-tools > *")
+    expect(actions).to_have_count(3)
+    if selected.get("googleMaps"):
+        expect(actions.first).to_have_attribute("href", selected["googleMaps"])
+    calendar = urlsplit(actions.last.get_attribute("href"))
+    assert calendar.hostname == "calendar.google.com"
+    assert selected["address"] in parse_qs(calendar.query)["location"][0]
+    assert actions.evaluate_all("els => new Set(els.map(e=>e.offsetTop)).size === 1")
+    page.evaluate("""Object.defineProperty(navigator,'clipboard',{value:{
+        writeText:async text=>{window.copied=text}
+    }})""")
+    click_centered(page.locator("[data-copy]"))
+    assert page.evaluate("window.copied") == selected["address"]
+    if config["sections"].get("dress"):
         guide = page.locator("#dress")
         guide.evaluate("el => el.scrollIntoView({block: 'start', behavior: 'instant'})")
         swatches = guide.locator("[data-shade]")
@@ -98,7 +128,7 @@ def check(browser, origin, width, lang):
         expect(page.locator('[data-slide="1"]')).to_have_attribute("aria-current", "true")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     assert not errors, errors
-    print("Passed", width, lang)
+    print("Passed", slug, width, lang, flush=True)
     page.close()
 
 
@@ -109,9 +139,10 @@ with TemporaryDirectory() as temp:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
             with sync_playwright() as pw:
-                browser = pw.chromium.launch()
-                for width, lang in [(390, "vi"), (1366, "en"), (320, "vi")]:
-                    check(browser, f"http://127.0.0.1:{server.server_port}", width, lang)
+                browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
+                for i, event in enumerate(MENU["events"]):
+                    for width, lang in [(320 if i == 0 else 390, "vi"), (1366, "en")]:
+                        check(browser, f"http://127.0.0.1:{server.server_port}", width, lang, event)
                 browser.close()
         finally:
             server.shutdown()

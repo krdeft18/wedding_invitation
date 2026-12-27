@@ -1,4 +1,4 @@
-export function opening({c,h,t,featured,portrait}){
+export function opening({c,h,t,featured,portrait,time}){
   const $=s=>document.querySelector(s);
   const date=new Intl.DateTimeFormat('en-GB',{timeZone:c.timezone,day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date(featured.start));
   const root=document.documentElement;
@@ -13,10 +13,9 @@ export function opening({c,h,t,featured,portrait}){
   photo.src=m.cover||m.hero;
   root.style.setProperty('--portrait',m.coverFocus||'50% 50%');
   root.style.setProperty('--mobile-portrait',m.coverMobileFocus||m.coverFocus||'50% 50%');
-  $('.gate__eyebrow').textContent=t('Thiệp mời lễ cưới','A wedding invitation');
+  $('.gate__eyebrow').textContent=t(featured.title);
   $('.coverNames').innerHTML=c.couple.map(n=>'<span>'+h(n)+'</span>').join('<em>&amp;</em>');
-  $('.gate__sub').textContent=date.replaceAll('/','   ·   ');
-  $('.vow').textContent=t(c.dedication||'');
+  $('.gate__sub').textContent=date.replaceAll('/',' · ')+'   —   '+time(featured.start);
   $('#cue').textContent=t('Mở thiệp','Open invitation');
   $('#seal').setAttribute('aria-label',$('#cue').textContent);
   // Keep the same type size on both lines, even before the web fonts arrive.

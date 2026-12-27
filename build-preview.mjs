@@ -4,6 +4,7 @@ import {mediaFiles} from './scripts/build.mjs';
 const text=f=>read(f,'utf8');
 let page=text('index.html');
 const config=JSON.parse(text('wedding.json'));
+config.sections.rsvpPreview=false;
 // Inline a single high-resolution cover for the portable preview.
 delete config.media.coverVariants;
 const assets={};

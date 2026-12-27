@@ -1,7 +1,14 @@
-# Cinematic Wedding · Dusk · Photo album
+# Dusk · Three wedding invitations
 
-Built on the supplied archive c0c1f9c4870876a5c8717b60d04ea2edfc1935ff.
-The original README is preserved in ORIGINAL.md for provenance. Its setup details refer to the older version.
+The root URL opens a bilingual invitation chooser. Send the individual links below to guests. Each link opens its own envelope and shows just one event. The pages are public and anyone can visit the chooser.
+
+| Invitation | Guest link |
+| --- | --- |
+| Lễ vu quy | https://krdeft18.github.io/wedding_invitation/bride_ceremony/ |
+| Bữa cơm thân mật | https://krdeft18.github.io/wedding_invitation/bride_party/ |
+| Tiệc thành hôn | https://krdeft18.github.io/wedding_invitation/wedding_reception/ |
+
+Append `?lang=en` to any link for English. All three folders and the chooser are published together by the existing Wedding Pages workflow. The build writes one event per invitation and shares the photos, music, styles and scripts across all three.
 
 ## Preview the site on Windows
 
@@ -14,7 +21,9 @@ uv run --no-project --python 3.11 python -m http.server 4321 --bind 127.0.0.1 --
 
 Open [Vietnamese](http://127.0.0.1:4321/) or [English](http://127.0.0.1:4321/?lang=en). Stop with Ctrl+C. Run `node check.mjs` again after editing the source. It replaces `dist/` on every build.
 
-For rapid local edits, omit `--directory dist` and refresh after changes. This serves your entire working directory, so keep it bound to localhost. The source preview includes an optional demonstration RSVP form. The public build disables it because there is no service to save replies.
+To test the exact published paths, use [the chooser](http://127.0.0.1:4321/) or open the same suffix locally, e.g. [the family gathering](http://127.0.0.1:4321/bride_party/).
+
+For rapid local edits using query links, omit `--directory dist` and refresh after changes. This serves your entire working directory, so keep it bound to localhost. The source preview includes an optional demonstration RSVP form. The public build disables it because there is no service to save replies.
 
 ## Deploy on a merged pull request
 
@@ -30,12 +39,14 @@ Use branches in this repository for release PRs. Fork PRs may receive read-only 
 
 ## Customize wedding.json
 
-All content here is public. Use fictional data during development. Replace the sample names, family details, lunar labels, photos, venues, times and map pins before sharing. Coordinates are illustrative. No real phone or Zalo number is bundled.
+Edit the source `wedding.json` once and rebuild. Changes made directly to `dist/` disappear on the next build.
 
 - Language defaults to vi. Each translated phrase is [Vietnamese, English]. The language link reloads the page, resetting the preview. Use short display names for the hero.
-- Events use unique URL-safe ids. Add or duplicate an event for a separate ceremony. Enter ISO start and end with explicit offsets. The display uses timezone. Keep the offset, local schedule rows [HH:mm, Vietnamese, English] and manually entered lunar labels consistent. Set `coverEvent` to the ID to feature on the cover and countdown. If omitted, the first event is featured. Once it ends, the next unfinished event takes over. Calendar export uses UTC and a one-hour reminder. Print the program with the PDF button.
+- Each event ID becomes its folder name. Start with a lowercase letter and use only lowercase letters, digits, underscores and hyphens. Keep IDs stable after sharing.
+- Set ISO start and end times with explicit offsets. The cover, countdown and venue show the event start in the configured timezone. The end is used by Google Calendar and the countdown. Update lunar labels manually. The PDF button prints only the chosen event.
+- The Google Maps button uses the exact saved location link. Keep the coordinates consistent with it. The copy button copies the address alone.
 - Set contact.phone to your public contact number including country code, and contact.zalo to a Zalo phone identifier. Blank fields hide those buttons. Test every map pin, address, call and calendar link.
-- The sealed invitation and footer use `media.cover`. The page after opening uses `media.hero` and optionally `media.heroMobile`. The envelope uses a still portrait. The Meliá scene keeps its slow zoom after opening. Adjust `coverFocus` and `coverMobileFocus` for the envelope, and `focus` and `mobileFocus` for the scenery. Set `motion.zoomSeconds` for each direction of the movement. Reduced-motion mode keeps the scene still. Names come from `couple`, initials from `monogram` and the closing line from `dedication`.
+- The sealed invitation and footer use `media.cover`. The page after opening uses `media.hero` and optionally `media.heroMobile`. The envelope uses a still portrait. The Meliá scene keeps its slow zoom after opening. Adjust `coverFocus` and `coverMobileFocus` for the envelope, and `focus` and `mobileFocus` for the scenery. Set `motion.zoomSeconds` for each direction of the movement. Reduced-motion mode keeps the scene still. Names come from `couple` and initials from `monogram`.
 - media/dawn.mp3 is an original synthesized instrumental loop. Volume ranges from 0 to 1. Set playOnOpen to false for opt-in playback or music to an empty string to remove the control. The venue shortcut skips the soundtrack. Some phones require a separate tap.
 - Theme keys map to CSS variables. Google Fonts are requested online. The layout uses system fallback fonts offline. Use motion.enabled, petals (0–40 recommended), parallax (0–1), zoomSeconds, revealSeconds and grain to tune motion. System reduced motion takes precedence.
 - Sections can be switched off individually. The public build always sets sections.rsvpPreview to false. Preview input stays in the page and is never sent or stored. There is no guest database or personalized invitation service in this release.
@@ -48,7 +59,7 @@ Keep full camera files outside a public Git repository. The site only needs the 
 
 ## Verification
 
-`node check.mjs` validates event configuration, builds the site, checks syntax, tests bilingual markup and verifies map destinations, calendar exports and countdown behavior. Static assets must use relative paths under `img/` or `media/`. Keep new runtime modules in the public file list in `scripts/build.mjs`.
+`node check.mjs` validates event configuration, builds the site, checks syntax, tests bilingual markup and verifies map destinations, Google Calendar links and countdown behavior. Static assets must use relative paths under `img/` or `media/`. Keep new runtime modules in the public file list in `scripts/build.mjs`.
 
 Run the same browser checks as CI after building.
 
@@ -80,4 +91,4 @@ Optional standalone export with Node 24 from the project directory
 
     node build-preview.mjs
 
-Open Dusk.html in a browser. Rebuild after edits. The exported file embeds all sample media. Internet access is needed for web fonts and external services.
+Open Dusk.html in a browser. Rebuild after edits. The exported file embeds all media and uses query links to switch invitations. It hides the demo RSVP just like the published build. Internet access is needed for web fonts and external services.

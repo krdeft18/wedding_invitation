@@ -1,75 +1,95 @@
 const utc = d => new Date(d).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
-const escapeICS = value => value.replace(/[\\,;]/g,'\\$&').replace(/\r?\n/g,'\\n');
-function fold(line) {
-  let bytes=0, output='';
-  for(const c of line){
-    const n=new TextEncoder().encode(c).length;
-    if(bytes+n>75){output+='\r\n ';bytes=1}
-    output+=c;bytes+=n;
-  }
-  return output;
+
+export function directory({c,t,h,names,time,format}){
+  const date=format({day:'2-digit',month:'2-digit',year:'numeric'});
+  const lang=new URLSearchParams(location.search).get('lang');
+  const links=c.events.map(e=>{
+    const params=new URLSearchParams();
+    if(!c.directory) params.set('event',e.id);
+    if(lang) params.set('lang',lang);
+    const href=(c.directory?e.id+'/':'')+(params.size?'?'+params:'');
+    return `<a href="${h(href)}">
+      <span>${h(t(e.title))}</span>
+      <time datetime="${h(e.start)}">${date.format(new Date(e.start)).replace(/\D+/g,' / ')} · ${time(e.start)}</time>
+      <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" stroke="currentColor" fill="none"><path d="M2 12h19m-7-7 7 7-7 7"/></svg>
+    </a>`;
+  }).join('');
+  const page=document.createElement('main');
+  page.className='directory';
+  page.innerHTML=`<img aria-hidden="true" class="portrait" alt="" src="${h(c.media.cover)}">
+    <div class="frame"></div>
+    <div class="menu-paper">
+      ${document.querySelector('.emblem').outerHTML}
+      <p class="kicker">${t('Thiệp mời','Wedding invitation')}</p>
+      <h1>${h(names)}</h1>
+      <nav aria-label="${t('Chọn buổi lễ','Choose your invitation')}">${links}</nav>
+    </div>`;
+  page.style.setProperty('--portrait',c.media.coverFocus||'center');
+  page.style.setProperty('--mobile-portrait',c.media.coverMobileFocus||'center');
+  document.body.className='choosing';
+  document.body.replaceChildren(document.querySelector('#language'),page);
 }
 
-export function eventUI({c,t,h,date,time,names,notify}) {
-  const maps = e => 'https://www.google.com/maps/dir/?api=1&destination='+e.lat+','+e.lng;
-  const location = e => e.venue+', '+e.address;
-  const link = (href,label) => '<a target="_blank" rel="noopener" href="'+h(href)+'">'+label+'</a>';
-  function calendar(e){
-    const title=names+' · '+t(e.title);
-    const dates=utc(e.start)+'/'+utc(e.end);
-    const details=t(e.notes)+'\n'+maps(e);
-    const google='https://calendar.google.com/calendar/render?'+new URLSearchParams({action:'TEMPLATE',dates,text:title,location:location(e),details,ctz:c.timezone});
-    const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Cinema Wedding//EN','BEGIN:VEVENT',
-      'UID:'+encodeURIComponent(names)+'-'+e.id+'@'+window.location.hostname,
-      'DTSTAMP:'+utc(Date.now()),'DTSTART:'+utc(e.start),'DTEND:'+utc(e.end),
-      'SUMMARY:'+escapeICS(title),'LOCATION:'+escapeICS(location(e)),'DESCRIPTION:'+escapeICS(details),
-      'BEGIN:VALARM','TRIGGER:-PT1H','ACTION:DISPLAY','DESCRIPTION:Wedding','END:VALARM','END:VEVENT','END:VCALENDAR'];
-    const url=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));
-    return `<details><summary>${t('Thêm vào lịch','Add to calendar')}</summary><div class="actions">${link(google,'Google Calendar')}<a href="${url}" download="${e.id}.ics">Apple / Outlook (.ics)</a></div></details>`;
-  }
-  function card(e,i){
-    return `<article id="event-${e.id}" class="event" data-reveal>
-    <div class="plate" data-reveal="wipe"><img loading="lazy" data-parallax="0.09" src="${h(e.image)}" alt="${h(e.venue)}"></div>
-    <div><p class="kicker">0${i+1} / ${h(t(e.title))}</p>
-    <h3 class="heading">${date(e.start)}</h3>
-    <p>${time(e.start)} – ${time(e.end)} · ${c.timezone==='Asia/Ho_Chi_Minh'?'GMT+7':h(c.timezone)}</p>
-    <i>${h(t(e.lunar))}</i>
-    <h4>${h(e.venue)}</h4>${h(e.address)}<p>${h(t(e.notes))}</p>
-    <div class="actions">
-    ${link(maps(e),t('Chỉ đường','Directions'))}
-    ${link(e.googleMaps||'https://www.google.com/maps/search/?api=1&query='+e.lat+','+e.lng,'Google Maps')}
-    ${link('https://maps.apple.com/place?coordinate='+e.lat+','+e.lng,'Apple Maps')}
-    <button data-copy="${i}">${t('Sao chép địa chỉ','Copy address')}</button></div>
-    ${calendar(e)}
-    </div></article>`;
-  }
+export function eventUI({c,t,h,date,time,format,names,notify,featured:e}){
+  const maps=e.googleMaps||'https://www.google.com/maps/search/?api=1&query='+e.lat+','+e.lng;
+  const location=e.venue+', '+e.address;
+  const note=e.notes?t(e.notes):'';
+  const google='https://calendar.google.com/calendar/render?'+new URLSearchParams({
+    action:'TEMPLATE',dates:utc(e.start)+'/'+utc(e.end),text:names+' · '+t(e.title),
+    location,details:[note,maps].filter(Boolean).join('\n'),ctz:c.timezone
+  });
+  const stamp=new Date(e.start);
+  const weekday=format({weekday:'long'}).format(stamp);
+  const numeric=format({day:'2-digit',month:'2-digit',year:'numeric'}).format(stamp).replace(/\D+/g,'.');
+  const icon=path=>`<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.55" aria-hidden="true">${path}</svg>`;
+  const pin=icon('<path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/>');
+  const copy=icon('<rect x="8" y="8" width="13" height="13" rx="2.5"/><path d="M16 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2"/>');
+  const calendar=icon('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 10h18m-9 3v5m-2.5-2.5h5"/>');
   const {phone,zalo,name}=c.contact;
-  const contacts=(phone||zalo)?`<div class="actions">${h(name)} ${phone?'<a href="tel:'+h(phone)+'">'+t('Gọi','Call')+' '+h(phone)+'</a>':''} ${zalo?link('https://zalo.me/'+encodeURIComponent(zalo),'Zalo'):''}</div>`:'';
-  const html=`<section class="band" id="events"><p class="kicker">${t('Ngày chung đôi','Join us')}</p><h2 class="heading heading--script">${t('Thời gian & địa điểm','When & where')}</h2>
-    ${c.events.map(card).join('')}${contacts}
-    <button class="btn" id="print">${t('In / Lưu lịch trình PDF','Print / Save PDF')}</button></section>
-    <section class="band" id="schedule"><h2 class="heading">${t('Lịch trình','Order of events')}</h2>
-    <ol id="timeline" class="timeline"><li aria-hidden="true" class="timeline__track"><span id="timelineFill" class="timeline__fill"></span></li>
-    ${c.events.map(e=>`<li class="day">${h(t(e.title))} · ${date(e.start)}</li>`+e.schedule.map(([clock,vi,en])=>`<li class="timeline__item" data-reveal><span class="timeline__dot"></span><time>${h(clock)}</time><h3>${h(t(vi,en))}</h3></li>`).join('')).join('')}</ol></section>`;
+  const contacts=(phone||zalo)?`<div class="actions">${h(name)} ${phone?'<a href="tel:'+h(phone)+'">'+t('Gọi','Call')+' '+h(phone)+'</a>':''} ${zalo?'<a href="https://zalo.me/'+encodeURIComponent(zalo)+'" target="_blank" rel="noopener">Zalo</a>':''}</div>`:'';
+  const html=`<section class="band" id="events" aria-labelledby="when">
+    <h2 class="heading heading--script" id="when">${t('Thời gian &amp; Địa điểm','When &amp; where')}</h2>
+    <article id="event-${e.id}" class="event" data-reveal>
+      <div class="plate" data-reveal="wipe"><img loading="lazy" data-parallax="0.04" src="${h(e.image)}" alt=""></div>
+      <div class="invitation">
+        <span class="print-names">${h(names)}</span>
+        <h3>${h(t(e.title))}</h3>
+        <time class="moment" datetime="${h(e.start)}" aria-label="${h(date(e.start))} · ${time(e.start)}">
+          <span><small>${weekday}</small><b>${numeric}</b></span>
+          <span><small>${t('Bắt đầu','Starts at')}</small><b>${time(e.start)}</b></span>
+        </time>
+        <p class="lunar">${h(t(e.lunar))}</p>
+        <div class="flourish" aria-hidden="true">✦</div>
+        <h4>${h(e.venue)}</h4>
+        <address>${h(e.address)}</address>
+        ${note?'<p class="landmark">'+h(note)+'</p>':''}
+        <div class="event-tools">
+          <a href="${h(maps)}" target="_blank" rel="noopener">${pin}Google Maps</a>
+          <button type="button" data-copy>${copy}${t('Sao chép địa chỉ','Copy address')}</button>
+          <a href="${h(google)}" target="_blank" rel="noopener">${calendar}${t('Thêm vào lịch','Add to calendar')}</a>
+        </div>
+      </div>
+    </article>
+    ${contacts}
+    <button id="print">${t('In thiệp / Lưu PDF','Print invitation / Save PDF')}</button>
+  </section>`;
   function wire(){
     document.querySelector('#print').onclick=()=>window.print();
-    document.querySelectorAll('[data-copy]').forEach(b=>b.onclick=async()=>{
-      const value=location(c.events[b.dataset.copy]);
-      try{await navigator.clipboard.writeText(value);notify(t('Đã sao chép','Copied'))}
-      catch{prompt(t('Sao chép địa chỉ','Copy address'),value)}
-    });
+    document.querySelector('[data-copy]').onclick=async()=>{
+      try{await navigator.clipboard.writeText(e.address);notify(t('Đã sao chép địa chỉ','Address copied'))}
+      catch{prompt(t('Sao chép địa chỉ','Copy address'),e.address)}
+    };
   }
   return {html,wire};
 }
 
-export function countdown({c,t,date,time,reduced,featured}){
+export function countdown({t,date,time,reduced,featured}){
   const nodes=document.querySelectorAll('[data-unit]');
   const title=document.querySelector('.countdown h2'),label=document.querySelector('.countdown .kicker');
   let previous;
   function tick(){
     const now=Date.now();
-    // Count down to the date on the cover. Later events can take over after it ends.
-    const e=Date.parse(featured.end)>now ? featured : c.events.find(x=>Date.parse(x.end)>now);
+    const e=Date.parse(featured.end)>now ? featured : null;
     const active=e&&Date.parse(e.start)<=now;
     const status=e?e.id+active:'done';
     if(previous!==status){
