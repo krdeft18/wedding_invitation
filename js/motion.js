@@ -46,11 +46,31 @@ export function animate(motion, reduced, onOpen) {
   /* ---------------------------------------------------------------------------
      The gate: envelope opens, curtains part
      --------------------------------------------------------------------------- */
+  function revealEnvelope(){
+    const intro=document.getElementById('intro');
+    if(!intro || intro.classList.contains('is-opening')) return;
+    const curtain=document.getElementById('intro-stage');
+    const gate=document.getElementById('gate');
+    const focusSeal=intro.contains(document.activeElement);
+    intro.classList.add('is-opening');
+    window.setTimeout(()=>{
+      if(!intro.isConnected) return;
+      intro.classList.add('is-done');
+      curtain.classList.add('parting');
+      gate.inert=false;
+      intro.inert=true;
+      if(focusSeal) document.getElementById('seal').focus({preventScroll:true});
+      window.setTimeout(()=>{intro.remove();curtain.remove()}, reduced?0:1900);
+    },reduced?0:1150);
+  }
+
   function openGate(skip = false) {
     var gate = document.getElementById('gate');
     if (!gate || gate.classList.contains('is-opening')) return;
 
     skip = skip === true;
+    document.getElementById('intro')?.remove();
+    document.getElementById('intro-stage')?.remove();
     onOpen(skip);
     if (skip) document.body.classList.add('skip');
     gate.classList.add('is-opening');
@@ -80,12 +100,15 @@ export function animate(motion, reduced, onOpen) {
     var seal = document.getElementById('seal');
     var gate = document.getElementById('gate');
     if (!seal || !gate) return;
+    const intro=document.getElementById('intro');
+    intro?.addEventListener('click',revealEnvelope);
     gate.addEventListener('click', () => openGate());
     document.addEventListener('keydown', function (e) {
       if (e.target === document.body && document.body.classList.contains('is-sealed') &&
           (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
-        openGate();
+        if(intro?.isConnected && !intro.inert) revealEnvelope();
+        else openGate();
       }
     });
   }

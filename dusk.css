@@ -367,3 +367,53 @@ footer i{font-size:24px;margin-top:1em}
  .print-names{display:block;font:italic 20pt var(--serif);margin:0 0 20pt}
  #events .event-tools{display:none}
 }
+
+/* Two unlisted invitations start with a second, photographic envelope. */
+#intro{z-index:62;background:#091e1c}
+#intro-stage{z-index:61}
+#gate:has(.coverNames:empty) .gate__paper{visibility:hidden}
+@media(max-width:1100px),(orientation:portrait){
+ .is-sealed:has(#intro:not(.is-done)) #skip{left:auto;right:calc(var(--rim) + 78px)}
+}
+#gate[inert] .gate__paper>*{animation-play-state:paused}
+#intro .portrait{object-position:32% 1%}
+#intro .veil{background:linear-gradient(90deg,transparent 42%,#081d1c24 55%,#091e1caa 89%,#061517af),linear-gradient(0deg,#03181852,transparent 45%)}
+#intro .gate__paper{margin:0 0 0 auto;width:41%;padding:3vh 5vw 0 1vw;gap:clamp(8px,2.05svh,22px)}
+#intro .emblem{width:clamp(68px,6.5vw,100px)}
+.invitation-message{margin:0;text-align:center;color:#fffaf0;text-shadow:0 2px 14px #021714bf;width:100%;font-weight:500}
+.invitation-message span{display:block;font:600 clamp(16px,1.78vw,34px)/1.4 var(--serif);letter-spacing:.015em;text-wrap:balance}
+.invitation-message em{display:block;margin:.16em 0 .1em;font:400 clamp(34px,min(4.95vw,10svh),102px)/1.28 var(--script);color:#ffe4ae;text-wrap:balance;-webkit-text-stroke:.008em currentColor}
+#intro .seal{margin-top:1svh}
+#intro .gate__cue{margin:0;font-weight:600}
+#intro .seal:focus-visible,#gate .seal:focus-visible{outline-color:var(--honey)}
+@media(min-aspect-ratio:1/1) and (max-aspect-ratio:13/10){
+ #intro .portrait{object-position:30% 1%}
+ #intro .gate__paper{width:36%;padding-right:3.5vw}
+}
+@media(max-aspect-ratio:1/1){
+ #intro .portrait{width:100%;height:min(100%,121vw);object-position:21% 0;mask-image:linear-gradient(#000 66%,transparent 99%)}
+ #intro .veil{background:linear-gradient(180deg,transparent 24%,#091e1c1a 42%,#091e1c99 72%),linear-gradient(135deg,transparent 40%,#07181799 85%)}
+ #intro .gate__paper{width:min(92%,580px);padding:0 7vw max(6svh,calc(26px + env(safe-area-inset-bottom))) 0;gap:1.65svh}
+ #intro .invitation-message{text-align:right}
+ .invitation-message span{font-size:clamp(17px,5.45vw,29px)}
+ .invitation-message em{font-size:clamp(36px,11.7vw,72px);margin-top:.06em}
+ #intro .seal,#intro .gate__cue{align-self:flex-end;width:clamp(84px,12svh,122px);justify-content:center}
+ #intro .gate__cue{font-size:10px;letter-spacing:.15em;text-indent:0}
+}
+@media(max-aspect-ratio:1/2) and (min-height:710px){
+ #intro .emblem{display:block;align-self:flex-end;width:74px}
+ #intro .gate__paper{padding-bottom:max(9svh,calc(26px + env(safe-area-inset-bottom)))}
+}
+@media(max-height:560px) and (orientation:landscape){
+ #intro .gate__paper{padding-top:28px;gap:1.5svh}
+ .invitation-message span{font-size:clamp(14px,2.2vw,19px)}
+ .invitation-message em{font-size:clamp(24px,min(5vw,10svh),52px)}
+ #intro .seal{width:clamp(58px,17svh,84px)}
+}
+.friends .countdown{padding-top:max(88px,10svh)}
+/* More contrast in the small type and a clearer hierarchy for family details. */
+.gate__eyebrow,.gate__cue,.kicker,.clock__label,#dock a,#language,#skip,.event-tools>*,#print,.menu-paper time{font-weight:600}
+.coverNames span,.countdown .heading,.invitation h3,.invitation address,.invitation .lunar,.invitation .landmark,.menu-paper a span{font-weight:500}
+.families h3{font-weight:500;margin-bottom:4px}
+.families p{font-weight:600}
+.families .family-location{margin:0 auto .9rem;color:#725226;font:600 clamp(12px,1.1vw,15px)/1.6 var(--sans)}

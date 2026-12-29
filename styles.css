@@ -196,8 +196,8 @@ button,input,textarea{font:inherit;color:inherit}
 .curtain--left{left:0;transform:translateX(0);border-right:2px solid rgba(194,168,120,.35)}
 .curtain--right{right:0;transform:translateX(0);border-left:2px solid rgba(194,168,120,.35)}
 
-body.is-open .curtain--left{transform:translateX(-101%)}
-body.is-open .curtain--right{transform:translateX(101%)}
+body.is-open .curtain--left,.parting .curtain--left{transform:translateX(-101%)}
+body.is-open .curtain--right,.parting .curtain--right{transform:translateX(101%)}
 body.is-open .stage{transition:opacity .8s ease 2.4s}
 body.stage-retired .stage{opacity:0}
 

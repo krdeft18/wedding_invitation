@@ -1,5 +1,6 @@
 // Prepare only the public files. Never copy the working tree or entire asset folders.
 import {copyFileSync, lstatSync, mkdirSync, readFileSync, rmSync, writeFileSync} from 'node:fs';
+import {createHash} from 'node:crypto';
 import {dirname, join, posix} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {normalizeEvents} from '../js/config.js';
@@ -16,7 +17,7 @@ export function mediaFiles(c) {
   }
   const paths = [
     ...variants.map(([,src])=>src),
-    m.cover, m.hero, m.heroMobile, m.music,
+    c.friends?.photo, c.intro?.photo, m.cover, m.hero, m.heroMobile, m.music,
     ...m.gallery.flatMap(item => [item.src, item.thumb]),
     ...c.events.map(item => item.image)
   ];
@@ -30,6 +31,25 @@ export function mediaFiles(c) {
     }
   }
   return files;
+}
+
+// Extra URLs reference the original events so future edits stay in sync.
+export function invitations(source) {
+  const {friends,...common}=source;
+  const result=new Map();
+  for (const event of common.events) {
+    result.set(event.id,{...common,events:[event]});
+  }
+  if (friends) {
+    if (!friends.photo || !friends.lead?.length) throw Error('Missing friends introduction');
+    for (const id of friends.events) {
+      const route=id+'_friends';
+      const original=result.get(id);
+      if (!original || original.intro || result.has(route)) throw Error('Invalid friends route: '+route);
+      result.set(route,{...original,intro:{photo:friends.photo,lead:friends.lead}});
+    }
+  }
+  return result;
 }
 
 export function build() {
@@ -56,13 +76,25 @@ export function build() {
   // The local RSVP demo has no backend. Never show it to guests.
   c.sections.rsvpPreview = false;
   // Keep assets at the project root. Each directory gets its own guest data.
-  const template = readFileSync(join(root,'index.html'),'utf8');
-  const page = template.replace(/(src|href)="(main\.js|[a-z]+\.css)"/g, '$1="../$2"');
+  // Expire old modules together. A stale book.js can target a removed element.
+  const routes=invitations(c);
+  const sources=files.filter(f=>/\.(css|js)$/.test(f));
+  const raw=readFileSync(join(root,'index.html'),'utf8');
+  const hash=createHash('sha256').update(raw).update(JSON.stringify(c));
+  for (const f of sources) hash.update(readFileSync(join(dist,f)));
+  const version='?v='+hash.digest('hex').slice(0,16);
+  const template=raw.replace(/(?:src|href)="[\w.-]+\.(?:js|css)(?=")/g,match=>match+version);
+  for (const f of sources.filter(f=>f.endsWith('.js'))) {
+    const file=join(dist,f);
+    const script=readFileSync(file,'utf8').replace(/['"]\.{1,2}\/[\w./-]+\.(?:js|json)(?=['"])/g,match=>match+version);
+    writeFileSync(file,script);
+  }
+  const page = raw.replace(/(src|href)="(main\.js|[a-z]+\.css)"/g, '$1="../$2'+version+'"');
   const shared = mediaFiles(c);
-  for(const event of c.events){
-    const dir=join(dist,event.id);
+  for(const [slug,config] of routes){
+    const dir=join(dist,slug);
     mkdirSync(dir);
-    const config={...c,events:[event]};
+    const event=config.events[0];
     const content=JSON.stringify(config,(_,v)=>shared.has(v)?'../'+v:v);
     const title=[c.couple.join(' & '),event.title[0],event.start.slice(0,10)].join(' · ')
       .replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;');
@@ -75,7 +107,7 @@ export function build() {
     events:c.events.map(({id,title,start,end,lat,lng})=>({id,title,start,end,lat,lng}))};
   writeFileSync(join(dist,'index.html'),template);
   writeFileSync(join(dist,'wedding.json'),JSON.stringify(menu)+'\n');
-  console.log('Built dist/ with shared assets and',c.events.map(e=>e.id+'/').join(', '));
+  console.log('Built dist/ with shared assets and',[...routes.keys()].map(id=>id+'/').join(', '));
 }
 
 if (import.meta.main) build();

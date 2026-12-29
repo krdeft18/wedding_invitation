@@ -1,9 +1,11 @@
 // Optional local export. Only use with trusted configuration and media.
 import {readFileSync as read,writeFileSync} from 'node:fs';
-import {mediaFiles} from './scripts/build.mjs';
+import {invitations,mediaFiles} from './scripts/build.mjs';
 const text=f=>read(f,'utf8');
 let page=text('index.html');
-const config=JSON.parse(text('wedding.json'));
+const source=JSON.parse(text('wedding.json'));
+const config=process.argv[3]?invitations(source).get(process.argv[3]):source;
+if (!config) throw Error('Unknown invitation: '+process.argv[3]);
 config.sections.rsvpPreview=false;
 // Inline a single high-resolution cover for the portable preview.
 delete config.media.coverVariants;

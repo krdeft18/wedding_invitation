@@ -22,12 +22,12 @@ def click_centered(locator):
     locator.click()
 
 
-def check(browser, origin, width, lang, event):
-    slug = event["id"]
+def check(browser, origin, width, lang, event, friends=False):
+    slug = event["id"] + ("_friends" if friends else "")
     config = json.loads((DIST / slug / "wedding.json").read_text(encoding="utf-8"))
     assert len(config["events"]) == 1
     selected = config["events"][0]
-    assert selected["id"] == slug
+    assert selected["id"] == event["id"]
     page = browser.new_page(
         viewport={"width": width, "height": 820},
         device_scale_factor=3 if width == 390 else 1,
@@ -45,11 +45,30 @@ def check(browser, origin, width, lang, event):
     page.route(re.compile(r"^https://fonts[.]"), lambda route: route.abort())
     page.goto(f"{origin}{PREFIX}?lang={lang}", wait_until="domcontentloaded")
     expect(page.locator(".directory nav a")).to_have_count(len(MENU["events"]))
-    page.locator(f'.directory nav a[href^="{slug}/"]').click()
+    expect(page.locator('.directory nav a[href*="_friends"]')).to_have_count(0)
+    if friends:
+        page.goto(f"{origin}{PREFIX}{slug}/?lang={lang}")
+    else:
+        page.locator(f'.directory nav a[href^="{slug}/"]').click()
     assert urlsplit(page.url).path == PREFIX + slug + "/"
     expect(page.locator("#events")).to_be_attached()
     expect(page.locator("html")).to_have_attribute("lang", lang)
     expect(page.locator("#language")).to_have_attribute("href", "?lang=" + ("en" if lang == "vi" else "vi"))
+    if friends:
+        expect(page.locator("#hero")).to_have_count(0)
+        expect(page.locator("#dock a[href='#countdown']")).to_have_count(1)
+        index = lang == "en"
+        message = config["intro"]["lead"][index] + " " + selected["title"][index].lower()
+        expect(page.locator("#intro h1")).to_have_text(message)
+        photo = page.locator("#intro img")
+        photo.evaluate("img => img.decode()")
+        assert photo.evaluate("img => img.currentSrc") == urljoin(page.url, config["intro"]["photo"])
+        # Tap the moving seal without waiting for its breathing loop to stop.
+        box = page.locator("#intro-seal").bounding_box()
+        page.mouse.click(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        page.wait_for_selector("#intro", state="detached")
+    else:
+        expect(page.locator("#intro")).to_have_count(0)
     expect(page.locator(".gate__eyebrow")).to_have_text(selected["title"][lang == "en"])
     page.locator(".portrait").evaluate("img => img.decode()")
     media = config["media"]
@@ -61,26 +80,30 @@ def check(browser, origin, width, lang, event):
         assert actual == urljoin(page.url, media.get("cover") or media["hero"]), actual
     assert page.locator(".portrait").evaluate("el => getComputedStyle(el).transform") == "none"
     page.add_style_tag(content="#seal { animation: none !important }")
-    page.locator("#seal" if width == 390 else "#skip").click()
+    page.locator("#seal" if width == 390 or friends else "#skip").click()
     page.wait_for_selector("body.is-open")
     expect(page.locator(".event")).to_have_count(1)
     expect(page.locator(".event h3")).to_have_text(selected["title"][lang == "en"])
     expect(page.locator("address")).to_have_text(selected["address"])
     expect(page.locator(".moment")).to_have_attribute("datetime", selected["start"])
-    expect(page.locator(".families p").first).to_be_visible()
-    assert page.locator(".families p").first.evaluate(
+    expect(page.locator(".families h3 + .family-location")).to_have_text(
+        ["Tân Hưng - TP Hải Phòng", "Phúc Thọ - TP Hà Nội"]
+    )
+    expect(page.locator(".families p:not(.family-location)").first).to_be_visible()
+    assert page.locator(".families p:not(.family-location)").first.evaluate(
         "el => el.offsetHeight <= parseFloat(getComputedStyle(el).lineHeight)+1"
     )
     expect(page.locator("#schedule, a[href='#schedule'], [download]")).to_have_count(0)
     expect(page.locator("#rsvpForm")).to_have_count(0)
     expect(page.locator("#book, .storybook, .movie, video")).to_have_count(0)
-    page.locator(".hero__img").evaluate("img => img.decode()")
-    scene = media.get("heroMobile") if width <= 700 else media["hero"]
-    assert page.locator(".hero__img").evaluate("img => img.currentSrc") == urljoin(page.url, scene or media["hero"])
-    if width == 390 and config["motion"]["enabled"]:
-        assert page.locator(".hero__art").evaluate(
-            "el => el.getAnimations().some(a => a.animationName === 'kenBurns' && a.playState === 'running')"
-        )
+    if not friends:
+        page.locator(".hero__img").evaluate("img => img.decode()")
+        scene = media.get("heroMobile") if width <= 700 else media["hero"]
+        assert page.locator(".hero__img").evaluate("img => img.currentSrc") == urljoin(page.url, scene or media["hero"])
+        if width == 390 and config["motion"]["enabled"]:
+            assert page.locator(".hero__art").evaluate(
+                "el => el.getAnimations().some(a => a.animationName === 'kenBurns' && a.playState === 'running')"
+            )
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     # Finish decorative transitions before jumping to off-screen controls.
     page.add_style_tag(content="* { animation: none !important; transition:none !important }")
@@ -142,7 +165,10 @@ with TemporaryDirectory() as temp:
                 browser = pw.chromium.launch(executable_path=os.getenv("CHROMIUM_PATH"))
                 for i, event in enumerate(MENU["events"]):
                     for width, lang in [(320 if i == 0 else 390, "vi"), (1366, "en")]:
-                        check(browser, f"http://127.0.0.1:{server.server_port}", width, lang, event)
+                        origin = f"http://127.0.0.1:{server.server_port}"
+                        check(browser, origin, width, lang, event)
+                        if event["id"] in ("bride_party", "wedding_reception"):
+                            check(browser, origin, width, lang, event, friends=True)
                 browser.close()
         finally:
             server.shutdown()
