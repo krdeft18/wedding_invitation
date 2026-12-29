@@ -1,4 +1,4 @@
-# Dusk · Three wedding invitations
+# Dusk · Five wedding invitations
 
 The root URL opens a bilingual invitation chooser. Send the individual links below to guests. Each link opens its own envelope and shows just one event. The pages are public and anyone can visit the chooser.
 
@@ -8,7 +8,16 @@ The root URL opens a bilingual invitation chooser. Send the individual links bel
 | Bữa cơm thân mật | https://krdeft18.github.io/wedding_invitation/bride_party/ |
 | Tiệc thành hôn | https://krdeft18.github.io/wedding_invitation/wedding_reception/ |
 
-Append `?lang=en` to any link for English. All three folders and the chooser are published together by the existing Wedding Pages workflow. The build writes one event per invitation and shares the photos, music, styles and scripts across all three.
+Two additional links are public but omitted from the chooser.
+
+| Invitation | Direct link |
+| --- | --- |
+| Bữa cơm thân mật | https://krdeft18.github.io/wedding_invitation/bride_party_friends/ |
+| Tiệc thành hôn | https://krdeft18.github.io/wedding_invitation/wedding_reception_friends/ |
+
+These links show the DSC4438 invitation, then the original envelope, then the countdown. Edit the photo or greeting in `wedding.json` under `friends`. Each link reuses its original event, including the date and map. The two family locations come from `families[].location` on all five links.
+
+Append `?lang=en` to any link for English. All five folders and the chooser are published together by the existing Wedding Pages workflow. The build writes one event per invitation and shares the photos, music, styles and scripts across all five.
 
 ## Preview the site on Windows
 
@@ -24,6 +33,13 @@ Open [Vietnamese](http://127.0.0.1:4321/) or [English](http://127.0.0.1:4321/?la
 To test the exact published paths, use [the chooser](http://127.0.0.1:4321/) or open the same suffix locally, e.g. [the family gathering](http://127.0.0.1:4321/bride_party/).
 
 For rapid local edits using query links, omit `--directory dist` and refresh after changes. This serves your entire working directory, so keep it bound to localhost. The source preview includes an optional demonstration RSVP form. The public build disables it because there is no service to save replies.
+
+To export one invitation as a portable file, pass its folder name after the output file.
+
+```powershell
+node build-preview.mjs "$HOME/Downloads/bride-party-friends.html" bride_party_friends
+node build-preview.mjs "$HOME/Downloads/wedding-reception-friends.html" wedding_reception_friends
+```
 
 ## Deploy on a merged pull request
 

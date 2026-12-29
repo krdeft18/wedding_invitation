@@ -21,6 +21,7 @@ export function opening({c,h,t,featured,portrait,time}){
   // Keep the same type size on both lines, even before the web fonts arrive.
   function fit(){
     for (const group of [$('.coverNames'),$('.hero__names')]) {
+      if (!group) continue;
       const lines = [...group.querySelectorAll('span:not(.hero__amp)')];
       lines.forEach(line=>line.style.removeProperty('font-size'));
       const width = Math.max(...lines.map(line=>line.scrollWidth));
@@ -30,6 +31,38 @@ export function opening({c,h,t,featured,portrait,time}){
         lines.forEach(line=>line.style.fontSize=size+'px');
       }
     }
+  }
+  if(c.intro){
+    const gate=$('#gate');
+    // Reuse the actual envelope artwork, including its flap, seal and shimmer.
+    const intro=gate.cloneNode(true);
+    intro.id='intro';
+    for(const element of intro.querySelectorAll('[id]')) element.id='intro-'+element.id;
+    for(const element of intro.querySelectorAll('[fill^="url(#"],[filter^="url(#"]')){
+      for(const attr of ['fill','filter']){
+        const value=element.getAttribute(attr);
+        if(value) element.setAttribute(attr,value.replace('url(#','url(#intro-'));
+      }
+    }
+    const picture=intro.querySelector('img');
+    picture.removeAttribute('srcset');
+    picture.removeAttribute('sizes');
+    picture.src=c.intro.photo;
+    intro.querySelector('.gate__sub').remove();
+    intro.querySelector('.gate__eyebrow').remove();
+    const message=document.createElement('h1');
+    message.className='invitation-message';
+    message.setAttribute('data-gate-item','');
+    const subject=t(featured.title).toLocaleLowerCase(document.documentElement.lang);
+    message.innerHTML='<span>'+h(t(c.intro.lead))+'</span> <em>'+h(subject)+'</em>';
+    intro.querySelector('.coverNames').replaceWith(message);
+    const cue=t('Xem thiệp','View invitation');
+    intro.querySelector('#intro-cue').textContent=cue;
+    intro.querySelector('.seal').setAttribute('aria-label',cue);
+    const curtains=$('#stage').cloneNode(true);
+    curtains.id='intro-stage';
+    gate.inert=true;
+    gate.before(intro,curtains);
   }
   fit();
   document.fonts.ready.then(fit);

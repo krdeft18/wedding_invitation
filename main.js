@@ -53,20 +53,26 @@ async function init(){
   $('meta[name=description]').content=document.title+' · '+date(featured.start)+' · '+time(featured.start);
   $('#skip').textContent=t('Địa điểm ↓','Venues ↓');
   $('.seal__monogram').textContent=c.monogram;
-  const hero=$('.hero__img'),picture=document.createElement('picture');
-  hero.before(picture);
-  if(m.heroMobile){
-    const src=document.createElement('source');
-    src.media='(max-width: 700px)';src.srcset=m.heroMobile;picture.append(src);
+  if(c.intro){
+    $('#hero').remove();
+    $('.countdown').id='countdown';
+    document.body.classList.add('friends');
+  }else{
+    const hero=$('.hero__img'),picture=document.createElement('picture');
+    hero.before(picture);
+    if(m.heroMobile){
+      const src=document.createElement('source');
+      src.media='(max-width: 700px)';src.srcset=m.heroMobile;picture.append(src);
+    }
+    picture.append(hero);hero.src=m.hero;
+    root.style.setProperty('--hero-focus',m.focus||'center');
+    root.style.setProperty('--hero-mobile-focus',m.mobileFocus||m.focus||'center');
+    $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
+    document.querySelectorAll('.hero__name').forEach((n,i)=>{
+      n.textContent=c.couple[i];
+    });
+    $('.hero__hint').lastChild.textContent=t('Cuộn xuống','Scroll');
   }
-  picture.append(hero);hero.src=m.hero;
-  root.style.setProperty('--hero-focus',m.focus||'center');
-  root.style.setProperty('--hero-mobile-focus',m.mobileFocus||m.focus||'center');
-  $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
-  document.querySelectorAll('.hero__name').forEach((n,i)=>{
-    n.textContent=c.couple[i];
-  });
-  $('.hero__hint').lastChild.textContent=t('Cuộn xuống','Scroll');
   document.querySelectorAll('.clock__label').forEach((n,i)=>n.textContent=t(['Ngày','Giờ','Phút','Giây'][i],['Days','Hours','Minutes','Seconds'][i]));
   const variants=Object.entries(m.coverVariants||{});
   const portrait={
@@ -82,12 +88,12 @@ async function init(){
   const events=eventUI(ctx),media=mediaUI(ctx),dress=dressGuide(ctx);
   const band=(title,body)=>`<section class="band" data-reveal><p class="kicker">${title}</p>${body}</section>`;
   $('#content').innerHTML=
-    (s.families?band(t('Hai gia đình','Our families'),`<div class="families">${c.families.map(f=>`<div><h3>${h(t(f.side))}</h3>${f.parents.map(p=>'<p>'+h(p)+'</p>').join('')}</div>`).join('')}</div>`):'')+
+    (s.families?band(t('Hai gia đình','Our families'),`<div class="families">${c.families.map(f=>`<div><h3>${h(t(f.side))}</h3>${f.location?'<p class="family-location">'+h(f.location)+'</p>':''}${f.parents.map(p=>'<p>'+h(p)+'</p>').join('')}</div>`).join('')}</div>`):'')+
     events.html+
     dress.html+
     media.html+
     preview(ctx)+`<footer class="band"><img class="endpaper" loading="lazy" alt="" ${photoAttrs(m.cover)} src="${h(m.cover||m.hero)}"><p class="kicker">${t('Chân thành cảm ơn','With love')}</p><div class="heading heading--script">${h(names)}</div></footer>`;
-  $('#dock').innerHTML=media.audioButton+`<a href="#events">${t('Địa điểm','Venue')}</a>${s.gallery&&m.gallery.length?'<a href="#album">Album</a>':''}<a href="#hero" aria-label="${t('Đầu trang','Top')}">↑</a>`;
+  $('#dock').innerHTML=media.audioButton+`<a href="#events">${t('Địa điểm','Venue')}</a>${s.gallery&&m.gallery.length?'<a href="#album">Album</a>':''}<a href="#${c.intro?'countdown':'hero'}" aria-label="${t('Đầu trang','Top')}">↑</a>`;
   events.wire();dress.wire();media.wire();bindPreview(ctx);countdown(ctx);
   animate(c.motion,reduced,skip=>{$('#skip').hidden=true;media.start(skip)});
 }

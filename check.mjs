@@ -15,6 +15,19 @@ const menu=JSON.parse(read('wedding.json'));
 assert.equal(menu.directory,true);
 normalizeEvents(source);
 assert.deepEqual(menu.events.map(e=>e.id),source.events.map(e=>e.id));
+const revision=read('index.html').match(/src="main\.js(\?v=[0-9a-f]{16})"/)?.[1];
+assert.ok(revision && read('main.js').includes('book.js'+revision));
+assert.ok(read('main.js').includes('wedding.json'+revision));
+for (const id of source.friends.events) {
+  const base=JSON.parse(read(id+'/wedding.json'));
+  const {intro,...mirror}=JSON.parse(read(id+'_friends/wedding.json'));
+  assert.deepEqual(mirror,base);
+  assert.equal(intro.photo,'../'+source.friends.photo);
+  assert.deepEqual(intro.lead,source.friends.lead);
+  assert.ok(!JSON.stringify(menu).includes(id+'_friends'));
+  assert.ok(read(id+'_friends/index.html').includes('../main.js'+revision));
+}
+assert.ok(fs.readFileSync(source.friends.photo).equals(fs.readFileSync('dist/'+source.friends.photo)));
 const files = fs.readdirSync('dist', {recursive:true, withFileTypes:true});
 for (const f of files.filter(entry => entry.isFile() && entry.name.endsWith('.js'))) {
   execFileSync(process.execPath, ['--check', f.parentPath + '/' + f.name]);
@@ -25,7 +38,7 @@ for(const event of source.events){
   const c=JSON.parse(read(dir+'wedding.json'));
   const featured = normalizeEvents(c);
   for (const [, path] of read(dir+'index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
-    if (!path.startsWith('https://')) assert.ok(!path.startsWith('/') && fs.existsSync('dist/' + dir + path), path);
+    if (!path.startsWith('https://')) assert.ok(!path.startsWith('/') && path.endsWith(revision) && fs.existsSync('dist/' + dir + path.split('?')[0]), path);
   }
   assert.equal(c.sections.rsvpPreview, false);
   const originals=mediaFiles(source);

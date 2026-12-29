@@ -15,7 +15,8 @@
       "parents": [
         "Ông Nguyễn Trung Thiên",
         "Bà Phạm Thị Duyên"
-      ]
+      ],
+      "location": "Tân Hưng - TP Hải Phòng"
     },
     {
       "side": [
@@ -25,7 +26,8 @@
       "parents": [
         "Ông Nguyễn Vũ Trụ",
         "Bà Trần Thị Kim Toàn"
-      ]
+      ],
+      "location": "Phúc Thọ - TP Hà Nội"
     }
   ],
   "events": [
@@ -242,5 +244,16 @@
     "gallery": true,
     "dress": false,
     "rsvpPreview": true
+  },
+  "friends": {
+    "events": [
+      "bride_party",
+      "wedding_reception"
+    ],
+    "photo": "img/DSC4438.webp",
+    "lead": [
+      "Trân trọng kính mời bạn đến",
+      "You are cordially invited to"
+    ]
   }
 }
