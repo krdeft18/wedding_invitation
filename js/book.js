@@ -20,7 +20,7 @@ export function opening({c,h,t,featured,portrait,time}){
   $('#seal').setAttribute('aria-label',$('#cue').textContent);
   // Keep the same type size on both lines, even before the web fonts arrive.
   function fit(){
-    for (const group of [$('.coverNames'),$('.hero__names'),$('.friend-subject')]) {
+    for (const group of [$('.coverNames'),$('.hero__names')]) {
       if (!group) continue;
       const lines = [...group.querySelectorAll('span:not(.hero__amp)')];
       lines.forEach(line=>line.style.removeProperty('font-size'));
@@ -34,35 +34,35 @@ export function opening({c,h,t,featured,portrait,time}){
   }
   if(c.intro){
     const gate=$('#gate');
-    // Place the names on the tap-through portrait. Only the dated card has a seal.
-    const intro=document.createElement('div');
+    // Reuse the actual envelope artwork, including its flap, seal and shimmer.
+    const intro=gate.cloneNode(true);
     intro.id='intro';
-    intro.className='gate';
-    intro.innerHTML=`
-      <img class="portrait" alt="" fetchpriority="high">
-      <div class="veil"></div><div class="frame"></div>
-      <div class="gate__paper">
-        <button type="button" class="intro-next">${t('Chạm để xem thiệp','Tap to view invitation')}
-          <svg aria-hidden="true" viewBox="0 0 40 12" fill="none" stroke="currentColor">
-            <path d="M0 6h38m-7-5 7 5-7 5"/>
-          </svg>
-        </button>
-      </div>`;
-    intro.querySelector('img').src=c.intro.photo;
+    for(const element of intro.querySelectorAll('[id]')) element.id='intro-'+element.id;
+    for(const element of intro.querySelectorAll('[fill^="url(#"],[filter^="url(#"]')){
+      for(const attr of ['fill','filter']){
+        const value=element.getAttribute(attr);
+        if(value) element.setAttribute(attr,value.replace('url(#','url(#intro-'));
+      }
+    }
+    const picture=intro.querySelector('img');
+    picture.removeAttribute('srcset');
+    picture.removeAttribute('sizes');
+    picture.src=c.intro.photo;
+    intro.querySelector('.gate__sub').remove();
+    intro.querySelector('.gate__eyebrow').remove();
     const message=document.createElement('h1');
-    message.className='friend-message';
+    message.className='invitation-message';
     message.setAttribute('data-gate-item','');
-    const subject=root.lang==='vi'?t(featured.title).toLocaleLowerCase('vi'):t(featured.title);
-    message.innerHTML=`
-      <span class="friend-lead">${h(t(c.intro.lead))}</span>
-      <span class="friend-join">${t('đến dự','for our')}</span>
-      <span class="friend-subject"><span>${h(subject)}</span></span>
-      <span class="friend-family">${t('cùng gia đình chúng tôi','as we celebrate with our families')}</span>`;
-    const names=$('.coverNames');
-    names.replaceWith(message);
-    intro.querySelector('.intro-next').before($('.emblem').cloneNode(true),$('.gate__eyebrow'),names);
+    const subject=t(featured.title).toLocaleLowerCase(document.documentElement.lang);
+    message.innerHTML='<span>'+h(t(c.intro.lead))+'</span> <em>'+h(subject)+'</em>';
+    intro.querySelector('.coverNames').replaceWith(message);
+    const cue=t('Xem thiệp','View invitation');
+    intro.querySelector('#intro-cue').textContent=cue;
+    intro.querySelector('.seal').setAttribute('aria-label',cue);
+    const curtains=$('#stage').cloneNode(true);
+    curtains.id='intro-stage';
     gate.inert=true;
-    gate.before(intro);
+    gate.before(intro,curtains);
   }
   fit();
   document.fonts.ready.then(fit);
