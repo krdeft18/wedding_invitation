@@ -70,7 +70,7 @@ async function init(){
     if(featured.id==='bride_party' || featured.id==='wedding_reception'){
       $('#hero').classList.add('hero--greeting');
       $('.hero__copy').replaceChildren($('#event-greeting').content.cloneNode(true));
-      $('.greeting__lead').textContent=t('Trân trọng kính mời bạn đến dự','You are cordially invited to our');
+      $('.greeting__lead').textContent=t('Trân trọng kính mời quý khách đến dự','You are cordially invited to our');
       $('.greeting__event').textContent=vi?t(featured.title).toLocaleLowerCase('vi'):t(featured.title);
     }else{
       $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
