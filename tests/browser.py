@@ -97,6 +97,17 @@ def check(browser, origin, width, lang, event, friends=False):
     expect(page.locator("#rsvpForm")).to_have_count(0)
     expect(page.locator("#book, .storybook, .movie, video")).to_have_count(0)
     if not friends:
+        if slug in ("bride_party", "wedding_reception"):
+            title = selected["title"][lang == "en"]
+            lead = "Trân trọng kính mời bạn đến dự" if lang == "vi" else "You are cordially invited to our"
+            expect(page.locator(".greeting__lead")).to_have_text(lead)
+            subject = page.locator(".greeting__event")
+            expect(subject).to_have_text(title.lower() if lang == "vi" else title)
+            expect(page.locator("#hero .hero__name, #hero .hero__eyebrow")).to_have_count(0)
+            assert subject.evaluate("el => el.scrollWidth <= el.parentElement.clientWidth")
+        else:
+            expect(page.locator(".hero__name")).to_have_text(config["couple"])
+            expect(page.locator(".greeting__lead")).to_have_count(0)
         page.locator(".hero__img").evaluate("img => img.decode()")
         scene = media.get("heroMobile") if width <= 700 else media["hero"]
         assert page.locator(".hero__img").evaluate("img => img.currentSrc") == urljoin(page.url, scene or media["hero"])

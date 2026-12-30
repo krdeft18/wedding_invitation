@@ -67,10 +67,17 @@ async function init(){
     picture.append(hero);hero.src=m.hero;
     root.style.setProperty('--hero-focus',m.focus||'center');
     root.style.setProperty('--hero-mobile-focus',m.mobileFocus||m.focus||'center');
-    $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
-    document.querySelectorAll('.hero__name').forEach((n,i)=>{
-      n.textContent=c.couple[i];
-    });
+    if(featured.id==='bride_party' || featured.id==='wedding_reception'){
+      $('#hero').classList.add('hero--greeting');
+      $('.hero__copy').replaceChildren($('#event-greeting').content.cloneNode(true));
+      $('.greeting__lead').textContent=t('Trân trọng kính mời bạn đến dự','You are cordially invited to our');
+      $('.greeting__event').textContent=vi?t(featured.title).toLocaleLowerCase('vi'):t(featured.title);
+    }else{
+      $('.hero__eyebrow').textContent=t('Thiệp mời','Invitation');
+      document.querySelectorAll('.hero__name').forEach((n,i)=>{
+        n.textContent=c.couple[i];
+      });
+    }
     $('.hero__hint').lastChild.textContent=t('Cuộn xuống','Scroll');
   }
   document.querySelectorAll('.clock__label').forEach((n,i)=>n.textContent=t(['Ngày','Giờ','Phút','Giây'][i],['Days','Hours','Minutes','Seconds'][i]));
