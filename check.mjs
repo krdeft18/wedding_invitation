@@ -38,6 +38,10 @@ for(const event of source.events){
   const c=JSON.parse(read(dir+'wedding.json'));
   const featured = normalizeEvents(c);
   for (const [, path] of read(dir+'index.html').matchAll(/(?:src|href)="([^"]+)"/g)) {
+    if (path.startsWith("#")) {
+      assert.ok(read(dir+"index.html").includes('id="' + path.slice(1) + '"'), path);
+      continue;
+    }
     if (!path.startsWith('https://')) assert.ok(!path.startsWith('/') && path.endsWith(revision) && fs.existsSync('dist/' + dir + path.split('?')[0]), path);
   }
   assert.equal(c.sections.rsvpPreview, false);
