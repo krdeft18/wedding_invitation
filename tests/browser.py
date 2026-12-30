@@ -30,7 +30,6 @@ def check(browser, origin, width, lang, event, friends=False):
     assert selected["id"] == event["id"]
     page = browser.new_page(
         viewport={"width": width, "height": 820},
-        has_touch=width < 500,
         device_scale_factor=3 if width == 390 else 1,
         reduced_motion="no-preference" if width == 390 else "reduce",
     )
@@ -58,28 +57,19 @@ def check(browser, origin, width, lang, event, friends=False):
     if friends:
         expect(page.locator("#hero")).to_have_count(0)
         expect(page.locator("#dock a[href='#countdown']")).to_have_count(1)
-        expect(page.locator("#intro .seal, #intro .gate__flap, #intro-stage")).to_have_count(0)
-        expect(page.locator("#intro .coverNames span")).to_have_text(config["couple"])
-        expect(page.locator("#intro .gate__eyebrow")).to_have_text(selected["title"][lang == "en"])
+        index = lang == "en"
+        message = config["intro"]["lead"][index] + " " + selected["title"][index].lower()
+        expect(page.locator("#intro h1")).to_have_text(message)
         photo = page.locator("#intro img")
         photo.evaluate("img => img.decode()")
         assert photo.evaluate("img => img.currentSrc") == urljoin(page.url, config["intro"]["photo"])
-        if width < 500:
-            page.touchscreen.tap(width // 2, 300)
-        else:
-            page.locator(".intro-next").press("Enter")
-            expect(page.locator("#seal")).to_be_focused()
-        expect(page.locator("#intro")).to_have_count(0, timeout=500)
-        expect(page.locator("#gate:not([inert]):not(.is-opening) #seal")).to_be_visible()
-        if lang == "vi":
-            message = "Trân trọng kính mời quý khách đến dự " + selected["title"][0].lower() + " cùng gia đình chúng tôi"
-        else:
-            message = "Please join us for our " + selected["title"][1] + " as we celebrate with our families"
-        expect(page.locator("#gate .friend-message")).to_have_text(message)
-        assert page.locator(".friend-subject").evaluate("el => el.scrollWidth <= el.clientWidth + 1")
+        # Tap the moving seal without waiting for its breathing loop to stop.
+        box = page.locator("#intro-seal").bounding_box()
+        page.mouse.click(box["x"] + box["width"]/2, box["y"] + box["height"]/2)
+        page.wait_for_selector("#intro", state="detached")
     else:
-        expect(page.locator("#intro, .friend-message")).to_have_count(0)
-        expect(page.locator(".gate__eyebrow")).to_have_text(selected["title"][lang == "en"])
+        expect(page.locator("#intro")).to_have_count(0)
+    expect(page.locator(".gate__eyebrow")).to_have_text(selected["title"][lang == "en"])
     page.locator(".portrait").evaluate("img => img.decode()")
     media = config["media"]
     actual = page.locator(".portrait").evaluate("img => img.currentSrc")
@@ -109,7 +99,7 @@ def check(browser, origin, width, lang, event, friends=False):
     if not friends:
         if slug in ("bride_party", "wedding_reception"):
             title = selected["title"][lang == "en"]
-            lead = "Trân trọng kính mời quý khách đến dự" if lang == "vi" else "You are cordially invited to our"
+            lead = "Trân trọng kính mời bạn đến dự" if lang == "vi" else "You are cordially invited to our"
             expect(page.locator(".greeting__lead")).to_have_text(lead)
             subject = page.locator(".greeting__event")
             expect(subject).to_have_text(title.lower() if lang == "vi" else title)

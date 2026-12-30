@@ -48,11 +48,20 @@ export function animate(motion, reduced, onOpen) {
      --------------------------------------------------------------------------- */
   function revealEnvelope(){
     const intro=document.getElementById('intro');
-    if(!intro) return;
+    if(!intro || intro.classList.contains('is-opening')) return;
+    const curtain=document.getElementById('intro-stage');
+    const gate=document.getElementById('gate');
     const focusSeal=intro.contains(document.activeElement);
-    intro.remove();
-    document.getElementById('gate').inert=false;
-    if(focusSeal) document.getElementById('seal').focus({preventScroll:true});
+    intro.classList.add('is-opening');
+    window.setTimeout(()=>{
+      if(!intro.isConnected) return;
+      intro.classList.add('is-done');
+      curtain.classList.add('parting');
+      gate.inert=false;
+      intro.inert=true;
+      if(focusSeal) document.getElementById('seal').focus({preventScroll:true});
+      window.setTimeout(()=>{intro.remove();curtain.remove()}, reduced?0:1900);
+    },reduced?0:1150);
   }
 
   function openGate(skip = false) {
@@ -61,6 +70,7 @@ export function animate(motion, reduced, onOpen) {
 
     skip = skip === true;
     document.getElementById('intro')?.remove();
+    document.getElementById('intro-stage')?.remove();
     onOpen(skip);
     if (skip) document.body.classList.add('skip');
     gate.classList.add('is-opening');
@@ -97,8 +107,7 @@ export function animate(motion, reduced, onOpen) {
       if (e.target === document.body && document.body.classList.contains('is-sealed') &&
           (e.key === 'Enter' || e.key === ' ')) {
         e.preventDefault();
-        if(e.repeat) return;
-        if(intro?.isConnected) revealEnvelope();
+        if(intro?.isConnected && !intro.inert) revealEnvelope();
         else openGate();
       }
     });
