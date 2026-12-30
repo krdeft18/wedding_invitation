@@ -15,7 +15,7 @@ Two additional links are public but omitted from the chooser.
 | Bữa cơm thân mật | https://krdeft18.github.io/wedding_invitation/bride_party_friends/ |
 | Tiệc thành hôn | https://krdeft18.github.io/wedding_invitation/wedding_reception_friends/ |
 
-These links show the DSC4438 invitation, then the original envelope, then the countdown. Edit the photo or greeting in `wedding.json` under `friends`. Each link reuses its original event, including the date and map. The two family locations come from `families[].location` on all five links.
+On these links, tap the DSC4438 portrait anywhere to see the formal invitation and date. Open the envelope on that second screen to reach the countdown. Edit the photo or greeting in `wedding.json` under `friends`. Each link reuses its original event, including the date and map. The two family locations come from `families[].location` on all five links.
 
 Append `?lang=en` to any link for English. All five folders and the chooser are published together by the existing Wedding Pages workflow. The build writes one event per invitation and shares the photos, music, styles and scripts across all five.
 
